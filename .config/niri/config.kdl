@@ -19,16 +19,11 @@ binds {
     Mod+Shift+Ctrl+X hotkey-overlay-title="<b>System: </b> Shutdown" repeat=false { spawn "systemctl" "poweroff" "-i"; }
     Mod+Shift+Ctrl+S hotkey-overlay-title="<b>System: </b> System Monitor" repeat=false { spawn "ghostty" "-e" "btm" "-gua" "--enable_cache_memory" "--hide_k_threads" "--process_memory_as_value" "--battery" "--default_widget_type" "processes"; }
     // Mod+Shift+Ctrl+B hotkey-overlay-title="<b>System: </b> Toggle Waybar" repeat=false { spawn "pkill" "-USR1" "waybar"; }
-    Mod+Shift+Ctrl+B hotkey-overlay-title="<b>System: </b> Toggle Noctalia Bar" repeat=false { spawn "noctalia" "msg" "bar-toggle"; }
-    Mod+Shift+Ctrl+N hotkey-overlay-title="<b>System: </b> Update Noctalia Config" repeat=false { spawn-sh "noctalia config export > $HOME/dotfiles/.config/noctalia/config.toml"; }
 
     // Screenshot
     Print hotkey-overlay-title="<b>Screenshot: </b> Region" { screenshot show-pointer=false; }
     Shift+Print hotkey-overlay-title="<b>Screenshot: </b> Screen" { screenshot-screen write-to-disk=false show-pointer=false; }
     Ctrl+Print hotkey-overlay-title="<b>Screenshot: </b> Window" { screenshot-window write-to-disk=false show-pointer=false; }
-    // Mod+Print allow-when-locked=true hotkey-overlay-title="<b>Screenshot With Annotation: </b> Region" { spawn "fish" "-c" "grim -g \"$(slurp -c '#bb9af7')\" -t ppm - | satty --filename - --fullscreen --output-filename ~/Pictures/satty-$(date '+%Y%m%d-%H:%M:%S').png"; }
-    // Mod+Shift+Print hotkey-overlay-title="<b>Screenshot With Annotation: </b> Screen" { spawn "fish" "-c" "grim -g \"$(slurp -o -r -c '#bb9af7')\" -t ppm - | satty --filename - --fullscreen --output-filename ~/Pictures/satty-$(date '+%Y%m%d-%H:%M:%S').png"; }
-    Mod+Print hotkey-overlay-title="<b>Screenshot With Annotation: </b> Noctalia + Satty" { spawn "noctalia" "msg" "screenshot-region"; }
     // Mod+Print hotkey-overlay-title="<b>Annotate Recent Screenshot</b>" {
     //   spawn-sh "
     //       file=$(ls -t ~/Pictures/Screenshots/*.png | head -n 1) &&
@@ -36,15 +31,6 @@ binds {
     //       satty --filename \"$file\"
     //   ";
     // }
-    Mod+Z { spawn "sh" "-c" "sel=$(zellij ls --short --no-formatting | noctalia dmenu -p 'Zellij session:'); [ -n \"$sel\" ] && ghostty -e zellij a \"$sel\""; }
-    Mod+Alt+Print hotkey-overlay-title="<b>Select Niri Screenshot to Annotate</b>" {
-      spawn-sh "
-          FILE=$(ls -t ~/Pictures/Screenshots/*.png | noctalia dmenu -p 'Select to Annotate: ' ) &&
-          [ -n \"$FILE\" ] && satty --filename \"$FILE\"
-      ";
-    }
-
-    Mod+Alt+W hotkey-overlay-title="<b>Wallpaper: Randowm</b>" { spawn "noctalia" "msg" "wallpaper-random"; }
     // Mod+Alt+W hotkey-overlay-title="<b>Wallpaper: Random</b>" {
     //   spawn-sh "
     //     file=$(ls ~/Pictures/wallpapers | shuf -n 1) &&
@@ -73,15 +59,27 @@ binds {
     //     ";
     // }
 
+    // Noctalia
+    Mod+Shift+Ctrl+B hotkey-overlay-title="<b>System: </b> Toggle Noctalia Bar" repeat=false { spawn "noctalia" "msg" "bar-toggle"; }
+    Mod+Shift+Ctrl+N hotkey-overlay-title="<b>System: </b> Update Noctalia Config" repeat=false { spawn-sh "noctalia config export full > $HOME/dotfiles/.config/noctalia/config.toml"; }
+    Mod+Shift+Ctrl+L hotkey-overlay-title="<b>Lock Screen: </b> Noctalia Lock" allow-when-locked=true { spawn "noctalia" "msg" "session" "lock"; }
+    Mod+Print hotkey-overlay-title="<b>Screenshot With Annotation: </b> Noctalia Annotation" { spawn "noctalia" "msg" "screenshot-annotate"; }
+    Mod+Z { spawn "sh" "-c" "sel=$(zellij ls --short --no-formatting | noctalia dmenu -p 'Zellij session:'); [ -n \"$sel\" ] && ghostty -e zellij a \"$sel\""; }
+    Mod+Alt+Print hotkey-overlay-title="<b>Select Niri Screenshot to Annotate</b>" {
+      spawn-sh "
+          FILE=$(ls -t ~/Pictures/Screenshots/*.png | noctalia dmenu -p 'Select to Annotate: ' ) &&
+          [ -n \"$FILE\" ] && satty --filename \"$FILE\"
+      ";
+    }
+    Mod+Alt+W hotkey-overlay-title="<b>Wallpaper: Randowm</b>" { spawn "noctalia" "msg" "wallpaper-random"; }
+    Mod+Semicolon hotkey-overlay-title="<b>Run an Application: </b> Noctalia App Launcher" { spawn "noctalia" "msg" "panel-toggle" "launcher"; }
+    Mod+Shift+Ctrl+I hotkey-overlay-title="<b>Toggle Idle Behavior: </b> Noctalia Caffeine" allow-when-locked=true { spawn "noctalia" "msg" "caffeine-toggle"; }
+
     // Primary Applications
     Mod+Return hotkey-overlay-title="<b>Open a Terminal: </b> Ghostty" {spawn "ghostty"; }
     // Mod+Semicolon hotkey-overlay-title="<b>Run an Application: </b> Fuzzel" { spawn "fuzzel"; }
-    Mod+Semicolon hotkey-overlay-title="<b>Run an Application: </b> Noctalia App Launcher" { spawn "noctalia" "msg" "panel-toggle" "launcher"; }
     // Mod+Shift+Ctrl+L hotkey-overlay-title="<b>Lock Screen: </b> Hyprlock" allow-when-locked=true { spawn "hyprlock"; }
-    Mod+Shift+Ctrl+L hotkey-overlay-title="<b>Lock Screen: </b> Noctalia Lock" allow-when-locked=true { spawn "noctalia" "msg" "session" "lock"; }
-    Mod+Shift+Ctrl+I hotkey-overlay-title="<b>Toggle Idle Behavior: </b> Noctalia Caffeine" allow-when-locked=true { spawn "noctalia" "msg" "caffeine-toggle"; }
 
-    Mod+Alt+D hotkey-overlay-title="<b>Edit Dotfiles: </b> ~/dotfiles/" { spawn-sh "zeditor ~/dotfiles/"; }
     Mod+Alt+Menu hotkey-overlay-title="<b>Launch Project:</b> Zeditor" {
         spawn-sh "
             project=$(fd -d 1 --type d . ~/Dev | noctalia dmenu -p 'Open Project: ') &&

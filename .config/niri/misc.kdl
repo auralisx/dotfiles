@@ -5,7 +5,10 @@ environment {
 
     MOZ_ENABLE_WAYLAND "1"
     ELECTRON_OZONE_PLATFORM_HINT "auto"
+    GTK_IM_MODULE "simple"
 
+    XDG_CURRENT_DESKTOP "niri"
+    XDG_SESSION_TYPE "wayland"
 }
 
 gestures {
