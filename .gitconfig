@@ -1,0 +1,92 @@
+[user]
+  name = Sujan Koju
+  username = auralisx
+  email = 55076779+auralisx@users.noreply.github.com
+  signingkey = ~/.ssh/id_ed25519.pub
+
+[init]
+  defaultBranch = main
+
+[gpg]
+	format = ssh
+
+[commit]
+  gpgsign = true
+  verbose = true
+
+[tag]
+  gpgsign = true
+  sort = version:refname
+
+[core]
+  pager = delta
+  editor = nvim
+  excludesfile = ~/.config/git/.gitignore
+
+[interactive]
+  diffFilter = delta --color-only
+
+[delta]
+  navigate = true       # use n/N to jump between hunks
+  side-by-side = true   # optional: side-by-side diffs
+  line-numbers = true
+  dark = true
+
+[diff]
+  algorithm = histogram
+  colorMoved = plain
+  renames = true
+
+[column]
+  ui = auto
+
+[color]
+  ui = auto
+
+[branch]
+  sort = -committerdate
+
+[checkout]
+  defaultRemote = origin
+
+[pull]
+  rebase = true
+
+[push]
+  autoSetupRemote = true
+  followTags = true
+  useForceIfIncludes = true
+  default = simple
+
+[rerere]
+  enabled = true
+  autoupdate = true
+
+[merge]
+  conflictStyle = zdiff3
+
+[mergetool]
+  prompt = false
+  keepBackup = false
+
+[fetch]
+  prune = true
+  pruneTags = true
+  all = true
+
+[rebase]
+  autoStash = true
+  autoSquash = true
+  updateRefs = true
+
+[stash]
+  showPatch = true
+
+[sequence]
+  editor = interactive-rebase-tool
+
+[help]
+	autocorrect = prompt
+
+[log]
+	date = human
