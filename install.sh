@@ -14,7 +14,7 @@ BACKUP_DIR="$HOME/.config-backup-$(date +%Y%m%d%H%M%S)"
 
 PACMAN_PACKAGES=(
   # Desktop Env (Wayland)
-  niri xdg-desktop-portal-gtk xdg-desktop-portal-gnome polkit-gnome gnome-keyring gvfs-mtp xwayland-satellite
+  niri xdg-desktop-portal-gtk xdg-desktop-portal-gnome oo7 gvfs-mtp xwayland-satellite base-devel
 
   # Desktop Utilities (Noctalia replaces waybar/fuzzel/swaync/hypridle/etc.)
   noctalia reflector wl-clipboard copyq satty swayimg adw-gtk-theme
@@ -26,14 +26,14 @@ PACMAN_PACKAGES=(
   ttf-firacode-nerd
 
   # Desktop packages and utilities
-  firefox-developer-edition vivaldi chromium mpv hyprpicker obs-studio pacman-contrib rsync
+  firefox-developer-edition vivaldi chromium mpv hyprpicker obs-studio pacman-contrib rsync discord
 
   # Snapshot
-  btrfs-assistant snap-pac
+  snapper btrfs-assistant snap-pac
 
   # Terminal and Shell
-  ghostty fish eza fzf ripgrep zoxide starship lazygit zellij bat bottom ast-grep
-  yazi jq resvg fd imagemagick poppler ouch
+  ghostty fish eza starship lazygit zellij bat bottom ast-grep github-cli
+  yazi jq resvg fd imagemagick poppler ouch ffmpeg 7zip fzf ripgrep zoxide
 
   # Dev (languages/runtimes come from mise and nix)
   neovim zed tree-sitter-cli opencode nix mise git-delta
@@ -41,19 +41,18 @@ PACMAN_PACKAGES=(
 
 # ───────────────────────────────────────────────────────────
 # Configuration
+
 # ───────────────────────────────────────────────────────────
 
 CONFIGS=(
   fish
-  fuzzel
   ghostty
   niri
   noctalia
   nvim
-  systemd
-  xdg-desktop-portal
   yazi
   zellij
+  lazygit
   code-flags.conf
   electron-flags.conf
 )
@@ -63,12 +62,13 @@ HOME_FILES=(
 )
 
 SYSTEM_SERVICES=(
-  # systemd-boot-update.service
+  systemd-boot-update.service
+  systemd-resolved
   paccache.timer
   reflector.timer
   # tlp.service
-  # snapper-cleanup.timer
-  # snapper-timeline.timer
+  snapper-cleanup.timer
+  snapper-timeline.timer
 )
 
 info() {
