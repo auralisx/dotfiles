@@ -1,6 +1,5 @@
 [user]
-  name = Sujan Koju
-  username = auralisx
+  name = auralisx
   email = 55076779+auralisx@users.noreply.github.com
   signingkey = ~/.ssh/id_ed25519.pub
 
@@ -78,9 +77,6 @@
   autoStash = true
   autoSquash = true
   updateRefs = true
-
-[stash]
-  showPatch = true
 
 [sequence]
   editor = interactive-rebase-tool
