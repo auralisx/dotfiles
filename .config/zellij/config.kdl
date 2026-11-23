@@ -692,3 +692,4 @@ focus_follows_mouse true
 //   - "off" (do not forward notifications to the host terminal)
 // 
 // host_notification_protocol "auto"
+bars_hidden_on_start "status-bar"
