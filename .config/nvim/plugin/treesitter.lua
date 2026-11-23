@@ -1,9 +1,3 @@
-vim.pack.add({
-	"https://github.com/nvim-treesitter/nvim-treesitter",
-	"https://github.com/nvim-treesitter/nvim-treesitter-textobjects",
-	"https://github.com/windwp/nvim-ts-autotag",
-})
-
 -- Update treesitter when nvim-treesitter is updated
 vim.api.nvim_create_autocmd("PackChanged", {
 	group = vim.api.nvim_create_augroup("TS-Update", { clear = true }),
@@ -18,9 +12,14 @@ vim.api.nvim_create_autocmd("PackChanged", {
 	end,
 })
 
+vim.pack.add({
+	"https://github.com/nvim-treesitter/nvim-treesitter",
+	"https://github.com/nvim-treesitter/nvim-treesitter-textobjects",
+	"https://github.com/windwp/nvim-ts-autotag",
+})
+
 require("nvim-treesitter").install({
 	"bash",
-	"diff",
 	"html",
 	"css",
 	"javascript",
@@ -31,7 +30,5 @@ require("nvim-treesitter").install({
 	"typescript",
 	"rust",
 	"php",
-	"http",
-	"graphql",
 })
 require("nvim-ts-autotag").setup()

@@ -2,7 +2,7 @@
 vim.keymap.set({ "n", "x" }, "<C-c>", '"+y', { desc = "Copy to clipboard", noremap = true })
 vim.keymap.set({ "n" }, "gp", '"+p', { desc = "Paste from clipboard", noremap = true })
 vim.keymap.set({ "x" }, "gp", '"+P', { desc = "Paste from clipboard", noremap = true })
-vim.keymap.set({ "x" }, "<C-x>", '"+y<cmd>normal! d<cr>', { desc = "Cut to clipboard", noremap = true })
+vim.keymap.set({ "x" }, "<C-x>", '"+d', { desc = "Cut to clipboard", noremap = true })
 
 -- Paste below with marker
 vim.keymap.set("n", "]p", "m`o<Esc>p``", { desc = "Paste below", noremap = true, silent = true })
@@ -21,7 +21,12 @@ end, {
 	silent = true,
 })
 
-vim.keymap.set({ "n", "x" }, "<leader>yar", require("features.reference").reference, { desc = "Copy file:line reference" })
+vim.keymap.set(
+	{ "n", "x" },
+	"<leader>yar",
+	require("features.reference").reference,
+	{ desc = "Copy file:line reference" }
+)
 
 vim.keymap.set("n", "<leader>yap", function()
 	local path = vim.fn.expand("%:p")
@@ -35,7 +40,7 @@ end, {
 	silent = true,
 })
 
-vim.keymap.set("n", "<leader>yy", "ggVG", { desc = "Select all" })
+vim.keymap.set("n", "<leader>yy", "<cmd>keepjumps normal! ggVG<cr>", { desc = "Select all" })
 
 -- Reselect latest changed, put, or yanked text
 vim.keymap.set(
@@ -80,9 +85,9 @@ vim.keymap.set("i", "<C-z>", "<C-o>u", { desc = "Undo", noremap = true })
 -- Paste in insert mode
 vim.keymap.set("i", "<C-v>", "<C-r>+", { desc = "Paste from clipboard", noremap = true })
 
--- Toggle case of word
-vim.keymap.set("n", "gu", "g~iw", { noremap = true, desc = "Toggle case of word" })
-vim.keymap.set("x", "gu", "g~", { noremap = true, desc = "Toggle case of selection" })
+-- Toggle case of word (native `gu` / `gU` operators stay available)
+vim.keymap.set("n", "<leader>tc", "g~iw", { noremap = true, desc = "Toggle case of word" })
+vim.keymap.set("x", "<leader>tc", "g~", { noremap = true, desc = "Toggle case of selection" })
 
 -- Toggle inlay hints for the current buffer
 vim.keymap.set("n", "<leader>ti", function()
@@ -90,4 +95,3 @@ vim.keymap.set("n", "<leader>ti", function()
 	local enabled = vim.lsp.inlay_hint.is_enabled({ bufnr = bufnr })
 	vim.lsp.inlay_hint.enable(not enabled, { bufnr = bufnr })
 end, { desc = "Toggle inlay hints", noremap = true, silent = true })
-

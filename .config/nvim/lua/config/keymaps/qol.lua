@@ -6,20 +6,6 @@ vim.keymap.set({ "n", "x" }, "C", '"_C', { desc = "Change without yank", noremap
 vim.keymap.set({ "n", "x" }, "cc", '"_cc', { desc = "Change without yank", noremap = true })
 vim.keymap.set({ "n", "x" }, "x", '"_x', { desc = "Delete without yank", noremap = true })
 
--- Paste over selection without overwriting yank register
-vim.keymap.set(
-	"x",
-	"p",
-	'p:let @+=@0<CR>:let @"=@0<CR>',
-	{ desc = "Paste without yanking", expr = true, noremap = true }
-)
-vim.keymap.set(
-	"x",
-	"P",
-	'P:let @+=@0<CR>:let @"=@0<CR>',
-	{ desc = "Paste in-place without yanking", expr = true, noremap = true }
-)
-
 -- Make `j` and `k` move by display line, not logical line
 -- Useful when lines wrap (e.g., in prose or long code lines)
 vim.keymap.set(
@@ -99,5 +85,9 @@ for _, key in ipairs({
 	})
 end
 
--- Join lines without moving cursor far
-vim.keymap.set("n", "J", "mzJ`z", { noremap = true, silent = true, desc = "Join lines, restore cursor position" })
+-- Join lines without moving the cursor (respects counts: `3J` joins 3 lines)
+vim.keymap.set("n", "J", function()
+	local pos = vim.api.nvim_win_get_cursor(0)
+	vim.cmd("normal! " .. vim.v.count1 .. "J")
+	vim.api.nvim_win_set_cursor(0, pos)
+end, { noremap = true, silent = true, desc = "Join lines, restore cursor position" })

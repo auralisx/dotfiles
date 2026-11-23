@@ -5,15 +5,26 @@ end
 -- BUFFER & FILE BEHAVIOR
 local buffer_group = augroup("buffer_behavior")
 
--- Autosave on specific events (Zed-style)
-vim.api.nvim_create_autocmd({ "BufLeave", "FocusLost", "InsertLeave" }, {
+-- Autosave on focus/buffer change (Zed-style).
+vim.api.nvim_create_autocmd({ "BufLeave", "FocusLost" }, {
 	group = buffer_group,
 	callback = function()
 		if vim.bo.modified and vim.bo.buftype == "" and vim.fn.expand("%") ~= "" then
 			vim.cmd("silent! update | redraw")
 		end
 	end,
-	desc = "Autosave on focus change or exiting insert mode",
+	desc = "Autosave on focus or buffer change",
+})
+
+-- Pick up changes made outside Neovim (autoread only works after a checktime)
+vim.api.nvim_create_autocmd({ "FocusGained", "TermLeave" }, {
+	group = buffer_group,
+	callback = function()
+		if vim.fn.getcmdwintype() == "" then
+			vim.cmd("checktime")
+		end
+	end,
+	desc = "Reload buffers changed outside Neovim",
 })
 
 -- open help in vertical split
@@ -28,6 +39,10 @@ vim.api.nvim_create_autocmd("FileType", {
 vim.api.nvim_create_autocmd("BufReadPost", {
 	group = buffer_group,
 	callback = function(args)
+		local ft = vim.bo[args.buf].filetype
+		if ft == "gitcommit" or ft == "gitrebase" then
+			return
+		end
 		local mark = vim.api.nvim_buf_get_mark(args.buf, '"')
 		local line_count = vim.api.nvim_buf_line_count(args.buf)
 		if mark[1] > 0 and mark[1] <= line_count then
@@ -60,7 +75,7 @@ local ui_group = augroup("ui_tweaks")
 vim.api.nvim_create_autocmd("TextYankPost", {
 	group = ui_group,
 	callback = function()
-		vim.highlight.on_yank()
+		vim.hl.on_yank()
 	end,
 })
 
@@ -79,7 +94,10 @@ vim.api.nvim_create_autocmd("VimResized", {
 vim.api.nvim_create_autocmd({ "BufEnter", "FocusGained", "InsertLeave", "WinEnter" }, {
 	group = ui_group,
 	callback = function()
-		vim.wo.relativenumber = true
+		-- only touch normal file windows; terminals, pickers, undotree etc. keep number = false
+		if vim.wo.number and vim.bo.buftype == "" then
+			vim.wo.relativenumber = true
+		end
 	end,
 })
 vim.api.nvim_create_autocmd({ "BufLeave", "FocusLost", "InsertEnter", "WinLeave" }, {
@@ -125,19 +143,17 @@ vim.api.nvim_create_autocmd({ "BufRead", "BufNewFile" }, {
 	end,
 })
 
--- syntax highlighting for dotenv files
-vim.api.nvim_create_autocmd("BufRead", {
-	group = lang_group,
-	pattern = { ".env", ".env.*" },
-	callback = function()
-		vim.bo.filetype = "dosini"
-	end,
+-- syntax highlighting for dotenv files (detected up front instead of re-setting filetype)
+vim.filetype.add({
+	filename = { [".env"] = "dosini" },
+	pattern = { [".*/%.env%..*"] = "dosini" },
 })
 
 -- wrap and check for spell in text filetypes
+-- (text, gitcommit and markdown are handled in after/ftplugin/)
 vim.api.nvim_create_autocmd("FileType", {
 	group = lang_group,
-	pattern = { "text", "plaintex", "typst", "gitcommit", "markdown" },
+	pattern = { "plaintex", "typst" },
 	callback = function()
 		vim.opt_local.wrap = true
 		vim.opt_local.spell = true

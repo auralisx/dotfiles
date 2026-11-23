@@ -3,8 +3,6 @@ vim.pack.add({
 	"https://github.com/saghen/blink.cmp",
 	"https://github.com/mikavilpas/blink-ripgrep.nvim",
 	"https://github.com/rafamadriz/friendly-snippets",
-	"https://github.com/b0o/SchemaStore.nvim",
-	"https://github.com/rachartier/tiny-code-action.nvim",
 })
 
 require("blink.cmp").build():pwait()
@@ -13,7 +11,6 @@ vim.schedule(function()
 	require("blink.cmp").setup({
 		keymap = {
 			preset = "default",
-			["<Tab>"] = { "accept", "fallback" },
 		},
 		completion = {
 			ghost_text = {
@@ -39,10 +36,12 @@ vim.schedule(function()
 				"path",
 				"snippets",
 				"buffer",
-				"ripgrep",
 			},
 			per_filetype = {
 				sql = { "lsp", "snippets", "buffer" },
+				markdown = { "lsp", "path", "snippets", "buffer", "ripgrep" },
+				text = { "path", "buffer", "ripgrep" },
+				gitcommit = { "buffer", "ripgrep" },
 			},
 			providers = {
 				lsp = {
@@ -66,12 +65,3 @@ vim.schedule(function()
 		},
 	})
 end)
-
-vim.api.nvim_create_autocmd("InsertEnter", {
-	once = true,
-	callback = function()
-		vim.keymap.set({ "n", "x" }, "<leader>ca", function()
-			require("tiny-code-action").code_action()
-		end, { noremap = true, silent = true })
-	end,
-})

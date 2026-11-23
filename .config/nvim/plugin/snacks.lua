@@ -1,140 +1,551 @@
 vim.pack.add({
 	"https://github.com/folke/snacks.nvim",
 })
+
 require("snacks").setup({
-	picker = { enabled = true },
-	lazygit = { enabled = true },
-	notifier = { enabled = true },
-	bufdelete = { enabled = true },
+	bigfile = { enabled = true }, -- degrade gracefully on huge files
+	gh = { enabled = true }, -- GitHub issues / PRs (requires `gh auth login`)
+	image = { enabled = true },
 	indent = { enabled = true },
+	input = { enabled = true }, -- nicer vim.ui.input (rename prompts etc.)
+	notifier = {
+		enabled = true,
+		timeout = 3000,
+	},
+	picker = { enabled = true },
+	quickfile = { enabled = true }, -- render `nvim file` before plugins load
+	scope = { enabled = true }, -- `ii` / `ai` textobjects, `[i` / `]i` jumps
 	statuscolumn = { enabled = true },
+	words = { enabled = true }, -- auto-highlight LSP references, jump with ]] / [[
 })
 
-vim.keymap.set("n", "<leader><space>", function()
-	Snacks.picker.smart()
-end, { desc = "Smart Find Files" })
-vim.keymap.set("n", "<leader>/", function()
-	Snacks.picker.grep()
-end, { desc = "Grep" })
-
--- find
-vim.keymap.set("n", "<leader>fb", function()
-	Snacks.picker.buffers()
-end, { desc = "Buffers" })
-vim.keymap.set("n", "<leader>fc", function()
-	Snacks.picker.files({ cwd = vim.fn.stdpath("config") })
-end, { desc = "Find Config File" })
-vim.keymap.set("n", "<leader>ff", function()
-	Snacks.picker.files()
-end, { desc = "Find Files" })
-vim.keymap.set("n", "<leader>fp", function()
-	Snacks.picker.projects()
-end, { desc = "Projects" })
-vim.keymap.set("n", "<leader>fr", function()
-	Snacks.picker.recent()
-end, { desc = "Recent" })
-
--- Grep
-vim.keymap.set("n", "<leader>sb", function()
-	Snacks.picker.grep_buffers()
-end, { desc = "Grep Open Buffers" })
-vim.keymap.set("n", "<leader>sg", function()
-	Snacks.picker.grep()
-end, { desc = "Grep" })
-vim.keymap.set("n", "<leader>sw", function()
-	Snacks.picker.grep_word()
-end, { desc = "Visual selection or word" })
-
--- search
-vim.keymap.set("n", '<leader>s"', function()
-	Snacks.picker.registers()
-end, { desc = "Registers" })
-vim.keymap.set("n", "<leader>sl", function()
-	Snacks.picker.lines()
-end, { desc = "Buffer Lines" })
-vim.keymap.set("n", "<leader>sd", function()
-	Snacks.picker.diagnostics()
-end, { desc = "Diagnostics" })
-vim.keymap.set("n", "<leader>sD", function()
-	Snacks.picker.diagnostics_buffer()
-end, { desc = "Buffer Diagnostics" })
-vim.keymap.set("n", "<leader>sj", function()
-	Snacks.picker.jumps()
-end, { desc = "Jumps" })
-vim.keymap.set("n", "<leader>sk", function()
-	Snacks.picker.keymaps()
-end, { desc = "Keymaps" })
-vim.keymap.set("n", "<leader>sL", function()
-	Snacks.picker.loclist()
-end, { desc = "Location List" })
-vim.keymap.set("n", "<leader>sm", function()
-	Snacks.picker.marks()
-end, { desc = "Marks" })
-vim.keymap.set("n", "<leader>sq", function()
-	Snacks.picker.qflist()
-end, { desc = "Quickfix List" })
-
--- LSP
-vim.keymap.set("n", "gd", function()
-	Snacks.picker.lsp_definitions()
-end, { desc = "Goto Definition" })
-vim.keymap.set("n", "gD", function()
-	Snacks.picker.lsp_declarations()
-end, { desc = "Goto Declaration" })
-vim.keymap.set("n", "gr", function()
-	Snacks.picker.lsp_references()
-end, { nowait = true, desc = "References" })
-vim.keymap.set("n", "gI", function()
-	Snacks.picker.lsp_implementations()
-end, { desc = "Goto Implementation" })
-vim.keymap.set("n", "gy", function()
-	Snacks.picker.lsp_type_definitions()
-end, { desc = "Goto T[y]pe Definition" })
-vim.keymap.set("n", "gai", function()
-	Snacks.picker.lsp_incoming_calls()
-end, { desc = "C[a]lls Incoming" })
-vim.keymap.set("n", "gao", function()
-	Snacks.picker.lsp_outgoing_calls()
-end, { desc = "C[a]lls Outgoing" })
-vim.keymap.set("n", "<leader>ss", function()
-	Snacks.picker.lsp_symbols()
-end, { desc = "LSP Symbols" })
-vim.keymap.set("n", "<leader>sS", function()
-	Snacks.picker.lsp_workspace_symbols()
-end, { desc = "LSP Workspace Symbols" })
-
--- Buffer
-vim.keymap.set("n", "<leader>bd", function()
-	Snacks.bufdelete()
-end, { desc = "Delete Buffer" })
-vim.keymap.set("n", "<leader>bx", function()
-	Snacks.bufdelete.all()
-end, { desc = "Delete All Buffers" })
-vim.keymap.set("n", "<leader>bc", function()
-	Snacks.bufdelete.other()
-end, { desc = "Delete Other Buffers" })
-
--- Lazygit
-vim.keymap.set("n", "<leader>gg", function()
-	Snacks.lazygit()
-end, { desc = "Lazygit" })
-
--- Open notes (Snacks.nvim or similar)
-vim.keymap.set("n", "<leader>on", function()
-	Snacks.picker.files({
-		cwd = vim.fn.expand("~/git_repos/notes"),
-	})
-end, {
-	desc = "Open notes",
-	noremap = true,
-	silent = true,
+require("features.keys").set({
+	-- Top Pickers
+	{
+		"<leader><space>",
+		function()
+			Snacks.picker.smart()
+		end,
+		desc = "Smart Find Files",
+	},
+	{
+		"<leader>,",
+		function()
+			Snacks.picker.buffers()
+		end,
+		desc = "Buffers",
+	},
+	{
+		"<leader>/",
+		function()
+			Snacks.picker.grep()
+		end,
+		desc = "Grep",
+	},
+	{
+		"<leader>:",
+		function()
+			Snacks.picker.command_history()
+		end,
+		desc = "Command History",
+	},
+	-- find
+	{
+		"<leader>fb",
+		function()
+			Snacks.picker.buffers()
+		end,
+		desc = "Buffers",
+	},
+	{
+		"<leader>fc",
+		function()
+			Snacks.picker.files({ cwd = vim.fn.stdpath("config") })
+		end,
+		desc = "Find Config File",
+	},
+	{
+		"<leader>ff",
+		function()
+			Snacks.picker.files()
+		end,
+		desc = "Find Files",
+	},
+	{
+		"<leader>fg",
+		function()
+			Snacks.picker.git_files()
+		end,
+		desc = "Find Git Files",
+	},
+	{
+		"<leader>fp",
+		function()
+			Snacks.picker.projects()
+		end,
+		desc = "Projects",
+	},
+	{
+		"<leader>fr",
+		function()
+			Snacks.picker.recent()
+		end,
+		desc = "Recent",
+	},
+	-- git
+	{
+		"<leader>gb",
+		function()
+			Snacks.picker.git_branches()
+		end,
+		desc = "Git Branches",
+	},
+	{
+		"<leader>gl",
+		function()
+			Snacks.picker.git_log()
+		end,
+		desc = "Git Log",
+	},
+	{
+		"<leader>gL",
+		function()
+			Snacks.picker.git_log_line()
+		end,
+		desc = "Git Log Line",
+	},
+	{
+		"<leader>gs",
+		function()
+			Snacks.picker.git_status()
+		end,
+		desc = "Git Status",
+	},
+	{
+		"<leader>gS",
+		function()
+			Snacks.picker.git_stash()
+		end,
+		desc = "Git Stash",
+	},
+	{
+		"<leader>gd",
+		function()
+			Snacks.picker.git_diff()
+		end,
+		desc = "Git Diff (Hunks)",
+	},
+	{
+		"<leader>gf",
+		function()
+			Snacks.picker.git_log_file()
+		end,
+		desc = "Git Log File",
+	},
+	{
+		"<leader>gB",
+		function()
+			Snacks.gitbrowse()
+		end,
+		desc = "Git Browse",
+		mode = { "n", "v" },
+	},
+	{
+		"<leader>gg",
+		function()
+			Snacks.lazygit()
+		end,
+		desc = "Lazygit",
+	},
+	-- gh
+	{
+		"<leader>gi",
+		function()
+			Snacks.picker.gh_issue()
+		end,
+		desc = "GitHub Issues (open)",
+	},
+	{
+		"<leader>gI",
+		function()
+			Snacks.picker.gh_issue({ state = "all" })
+		end,
+		desc = "GitHub Issues (all)",
+	},
+	{
+		"<leader>gp",
+		function()
+			Snacks.picker.gh_pr()
+		end,
+		desc = "GitHub Pull Requests (open)",
+	},
+	{
+		"<leader>gP",
+		function()
+			Snacks.picker.gh_pr({ state = "all" })
+		end,
+		desc = "GitHub Pull Requests (all)",
+	},
+	-- Grep
+	{
+		"<leader>sb",
+		function()
+			Snacks.picker.grep_buffers()
+		end,
+		desc = "Grep Open Buffers",
+	},
+	{
+		"<leader>sg",
+		function()
+			Snacks.picker.grep()
+		end,
+		desc = "Grep",
+	},
+	{
+		"<leader>sw",
+		function()
+			Snacks.picker.grep_word()
+		end,
+		desc = "Visual selection or word",
+		mode = { "n", "x" },
+	},
+	-- search
+	{
+		'<leader>s"',
+		function()
+			Snacks.picker.registers()
+		end,
+		desc = "Registers",
+	},
+	{
+		"<leader>s/",
+		function()
+			Snacks.picker.search_history()
+		end,
+		desc = "Search History",
+	},
+	{
+		"<leader>sa",
+		function()
+			Snacks.picker.autocmds()
+		end,
+		desc = "Autocmds",
+	},
+	{
+		"<leader>sc",
+		function()
+			Snacks.picker.command_history()
+		end,
+		desc = "Command History",
+	},
+	{
+		"<leader>sC",
+		function()
+			Snacks.picker.commands()
+		end,
+		desc = "Commands",
+	},
+	{
+		"<leader>sd",
+		function()
+			Snacks.picker.diagnostics()
+		end,
+		desc = "Diagnostics",
+	},
+	{
+		"<leader>sD",
+		function()
+			Snacks.picker.diagnostics_buffer()
+		end,
+		desc = "Buffer Diagnostics",
+	},
+	{
+		"<leader>sh",
+		function()
+			Snacks.picker.help()
+		end,
+		desc = "Help Pages",
+	},
+	{
+		"<leader>sH",
+		function()
+			Snacks.picker.highlights()
+		end,
+		desc = "Highlights",
+	},
+	{
+		"<leader>si",
+		function()
+			Snacks.picker.icons()
+		end,
+		desc = "Icons",
+	},
+	{
+		"<leader>sj",
+		function()
+			Snacks.picker.jumps()
+		end,
+		desc = "Jumps",
+	},
+	{
+		"<leader>sk",
+		function()
+			Snacks.picker.keymaps()
+		end,
+		desc = "Keymaps",
+	},
+	{
+		"<leader>sl",
+		function()
+			Snacks.picker.lines()
+		end,
+		desc = "Buffer Lines",
+	},
+	{
+		"<leader>sL",
+		function()
+			Snacks.picker.loclist()
+		end,
+		desc = "Location List",
+	},
+	{
+		"<leader>sm",
+		function()
+			Snacks.picker.marks()
+		end,
+		desc = "Marks",
+	},
+	{
+		"<leader>sM",
+		function()
+			Snacks.picker.man()
+		end,
+		desc = "Man Pages",
+	},
+	{
+		"<leader>sq",
+		function()
+			Snacks.picker.qflist()
+		end,
+		desc = "Quickfix List",
+	},
+	{
+		"<leader>sR",
+		function()
+			Snacks.picker.resume()
+		end,
+		desc = "Resume Last Picker",
+	},
+	{
+		"<leader>st",
+		function()
+			Snacks.picker.colorschemes()
+		end,
+		desc = "Colorschemes",
+	},
+	{
+		"<leader>su",
+		function()
+			Snacks.picker.undo()
+		end,
+		desc = "Undo History",
+	},
+	-- LSP
+	{
+		"gd",
+		function()
+			Snacks.picker.lsp_definitions()
+		end,
+		desc = "Goto Definition",
+	},
+	{
+		"gD",
+		function()
+			Snacks.picker.lsp_declarations()
+		end,
+		desc = "Goto Declaration",
+	},
+	-- `grr` (not `gr`) so Neovim's default `grn` / `gra` / `gri` / `grt` stay reachable
+	{
+		"grr",
+		function()
+			Snacks.picker.lsp_references()
+		end,
+		desc = "References",
+	},
+	{
+		"gI",
+		function()
+			Snacks.picker.lsp_implementations()
+		end,
+		desc = "Goto Implementation",
+	},
+	{
+		"gy",
+		function()
+			Snacks.picker.lsp_type_definitions()
+		end,
+		desc = "Goto T[y]pe Definition",
+	},
+	-- `gai` / `gao` would shadow mini.align's `gaip`, so call hierarchy lives under <leader>c
+	{
+		"<leader>ci",
+		function()
+			Snacks.picker.lsp_incoming_calls()
+		end,
+		desc = "Calls Incoming",
+	},
+	{
+		"<leader>co",
+		function()
+			Snacks.picker.lsp_outgoing_calls()
+		end,
+		desc = "Calls Outgoing",
+	},
+	{
+		"<leader>ss",
+		function()
+			Snacks.picker.lsp_symbols()
+		end,
+		desc = "LSP Symbols",
+	},
+	{
+		"<leader>sS",
+		function()
+			Snacks.picker.lsp_workspace_symbols()
+		end,
+		desc = "LSP Workspace Symbols",
+	},
+	{
+		"<leader>cR",
+		function()
+			Snacks.rename.rename_file()
+		end,
+		desc = "Rename File (LSP aware)",
+	},
+	-- words: jump between LSP references (normal mode only: in terminals `]]` / `[[` are shell input)
+	{
+		"]]",
+		function()
+			Snacks.words.jump(vim.v.count1)
+		end,
+		desc = "Next Reference",
+	},
+	{
+		"[[",
+		function()
+			Snacks.words.jump(-vim.v.count1)
+		end,
+		desc = "Prev Reference",
+	},
+	-- Buffer
+	{
+		"<leader>bd",
+		function()
+			Snacks.bufdelete()
+		end,
+		desc = "Delete Buffer",
+	},
+	{
+		"<leader>bx",
+		function()
+			Snacks.bufdelete.all()
+		end,
+		desc = "Delete All Buffers",
+	},
+	{
+		"<leader>bc",
+		function()
+			Snacks.bufdelete.other()
+		end,
+		desc = "Delete Other Buffers",
+	},
+	-- Scratch buffers (persistent; gh also uses them for comments and PR descriptions)
+	{
+		"<leader>.",
+		function()
+			Snacks.scratch()
+		end,
+		desc = "Toggle Scratch Buffer",
+	},
+	{
+		"<leader>S",
+		function()
+			Snacks.scratch.select()
+		end,
+		desc = "Select Scratch Buffer",
+	},
+	-- Terminal: many terminals send `<C-_>` for `<C-/>`, so map both. Hiding it from
+	-- terminal mode for `<C-/>` is in config/keymaps/navigation.lua.
+	{
+		"<C-/>",
+		function()
+			Snacks.terminal()
+		end,
+		desc = "Toggle Terminal",
+	},
+	{
+		"<C-_>",
+		function()
+			Snacks.terminal()
+		end,
+		desc = "Toggle Terminal",
+	},
+	{ "<C-_>", "<cmd>close<cr>", mode = "t", desc = "Hide terminal" },
+	-- Open notes
+	{
+		"<leader>on",
+		function()
+			Snacks.picker.files({ cwd = vim.fn.expand("~/git_repos/notes") })
+		end,
+		desc = "Open notes",
+	},
+	-- Notifications
+	{
+		"<leader>nn",
+		function()
+			Snacks.picker.notifications()
+		end,
+		desc = "Notification History",
+	},
+	{
+		"<leader>nd",
+		function()
+			Snacks.notifier.hide()
+		end,
+		desc = "Dismiss All Notifications",
+	},
+	-- Zen
+	{
+		"<leader>tz",
+		function()
+			Snacks.zen()
+		end,
+		desc = "Toggle Zen Mode",
+	},
+	{
+		"<leader>tZ",
+		function()
+			Snacks.zen.zoom()
+		end,
+		desc = "Toggle Zoom",
+	},
 })
 
--- Notifcations
-vim.keymap.set("n", "<leader>nn", function()
-	Snacks.picker.notifications()
-end, { desc = "Notification History" })
-vim.keymap.set("n", "<leader>nd", function()
-	Snacks.notifier.hide()
-end, { desc = "Dismiss All Notifications" })
+-- Toggles (under <leader>t; <leader>u is the undotree)
+Snacks.toggle.option("spell", { name = "Spelling" }):map("<leader>ts")
+Snacks.toggle.option("wrap", { name = "Wrap" }):map("<leader>tW")
+Snacks.toggle.option("relativenumber", { name = "Relative Number" }):map("<leader>tL")
+Snacks.toggle.line_number():map("<leader>tl")
+Snacks.toggle.diagnostics():map("<leader>td")
+Snacks.toggle.treesitter():map("<leader>tT")
+Snacks.toggle.indent():map("<leader>tg")
+Snacks.toggle.dim():map("<leader>tD")
 
+-- Debug helpers: `dd(some_table)` pretty-prints, `bt()` prints a backtrace
+_G.dd = function(...)
+	Snacks.debug.inspect(...)
+end
+_G.bt = function()
+	Snacks.debug.backtrace()
+end

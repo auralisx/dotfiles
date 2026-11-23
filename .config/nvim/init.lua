@@ -16,10 +16,15 @@ g.markdown_recommended_style = 0
 
 local disabled_built_ins = {
 	"netrw",
-	"gzip",
+	"netrwPlugin",
 	"zip",
+	"zipPlugin",
 	"tar",
+	"tarPlugin",
+	"gzip",
 	"tutor",
+	"tutor_mode_plugin",
+	"tarPlugin",
 }
 
 for _, plugin in ipairs(disabled_built_ins) do

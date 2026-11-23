@@ -1,7 +1,6 @@
 vim.pack.add({
 	"https://github.com/mikavilpas/yazi.nvim",
 	"https://github.com/nvim-lua/plenary.nvim",
-	"https://github.com/folke/snacks.nvim",
 	"https://github.com/MagicDuck/grug-far.nvim",
 })
 require("yazi").setup({
@@ -17,7 +16,7 @@ vim.schedule(function()
 	vim.keymap.set("n", "<leader>ty", "<cmd>Yazi toggle<cr>", { desc = "Resume the last yazi session" })
 
 	-- Search and Replace
-	vim.keymap.set({ "n", "v", "x" }, "<leader>sr", function()
+	vim.keymap.set({ "n", "x" }, "<leader>sr", function()
 		local grug = require("grug-far")
 		local ext = vim.bo.buftype == "" and vim.fn.expand("%:e")
 		grug.open({

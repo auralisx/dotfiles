@@ -7,7 +7,7 @@ local opt = vim.opt
 
 local indent = 2
 
-o.autoindent = true -- Use auto intend
+o.autoindent = true -- Use auto indent
 o.expandtab = true -- Use spaces instead of tabs
 o.ignorecase = true -- Ignore case during search
 o.infercase = true -- Infer case in built-in completion
@@ -90,7 +90,9 @@ o.mouse = "a" -- Enable mouse in all modes
 o.backspace = "indent,eol,start" -- Backspace works in insert mode
 opt.iskeyword:append("-") -- Treat dash as part of a word
 opt.path:append("**") -- Search in subdirectories with commands like :find
-o.shell = "fish" -- make fish the default shell in nvim terminal
+if vim.fn.executable("fish") == 1 then
+	o.shell = "fish" -- make fish the default shell in nvim terminal
+end
 
 -- -----------------------------------------------------------------------------
 -- Window and split behavior
@@ -115,7 +117,7 @@ o.cmdheight = 1 -- Command line height
 o.showmode = true -- Show mode in command line
 o.laststatus = 3 -- Global statusline
 
-o.wrap = false -- Wrap long lines
+o.wrap = false -- Don't wrap long lines (enabled per filetype for prose)
 o.linebreak = true -- Break lines at appropriate characters
 o.breakindent = true -- Indent wrapped lines to match original
 
@@ -170,4 +172,5 @@ vim.diagnostic.config({
 	virtual_text = {
 		severity = vim.diagnostic.severity.ERROR,
 	},
+	severity_sort = true,
 })
