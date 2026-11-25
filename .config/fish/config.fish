@@ -6,7 +6,7 @@ fish_add_path $HOME/.local/bin
 set fish_greeting                                    # Supresses fish's intro message
 set -x EDITOR "nvim"                                  # $EDITOR use nvim in terminal
 set -x VISUAL "nvim"                                  # $EDITOR use nvim in terminal
-if status --is-interactive
+if status is-interactive
     set -gx GPG_TTY (tty)
 end
 set -x FZF_DEFAULT_COMMAND 'fd --type f --hidden --exclude .git'
@@ -107,3 +107,8 @@ starship init fish | source
 zoxide init fish | source
 
 mise activate fish | source
+
+# Keychain for ssh-agent
+if status is-interactive
+    SHELL=/usr/bin/fish keychain --eval --quiet id_ed25519 | source
+end
