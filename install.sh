@@ -32,7 +32,7 @@ PACMAN_PACKAGES=(
   snapper btrfs-assistant snap-pac
 
   # Terminal and Shell
-  ghostty fish eza starship lazygit zellij bat bottom ast-grep github-cli
+  ghostty fish eza starship lazygit zellij bat bottom ast-grep github-cli keychain
   yazi jq resvg fd imagemagick poppler ouch ffmpeg 7zip fzf ripgrep zoxide
 
   # Dev (languages/runtimes come from mise and nix)
@@ -50,9 +50,12 @@ CONFIGS=(
   niri
   noctalia
   nvim
+  nix
+  zed
   yazi
   zellij
   lazygit
+  mimeapps.list
   code-flags.conf
   electron-flags.conf
 )
@@ -63,12 +66,15 @@ HOME_FILES=(
 
 SYSTEM_SERVICES=(
   systemd-boot-update.service
+  btrfs-scrub@-.timer
+  btrfs-scrub@home.timer
   systemd-resolved
   paccache.timer
   reflector.timer
   # tlp.service
   snapper-cleanup.timer
   snapper-timeline.timer
+  nix-daemon.service
 )
 
 info() {
