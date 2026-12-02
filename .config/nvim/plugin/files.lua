@@ -8,16 +8,17 @@ require("yazi").setup({
 })
 
 vim.schedule(function()
-	require("grug-far").setup({
-		-- options, see Configuration section below
-		-- there are no required options atm
-	})
 	-- Yazi
 	vim.keymap.set("n", "<leader>ty", "<cmd>Yazi toggle<cr>", { desc = "Resume the last yazi session" })
 
 	-- Search and Replace
+	local grug_configured = false
 	vim.keymap.set({ "n", "x" }, "<leader>sr", function()
 		local grug = require("grug-far")
+		if not grug_configured then
+			grug.setup({})
+			grug_configured = true
+		end
 		local ext = vim.bo.buftype == "" and vim.fn.expand("%:e")
 		grug.open({
 			transient = true,

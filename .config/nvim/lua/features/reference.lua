@@ -41,6 +41,9 @@ function M.reference()
 
 	vim.fn.setreg("+", ref)
 	vim.notify(ref, vim.log.levels.INFO, { title = "Reference copied" })
+  if mode == "v" or mode == "V" or mode == "\22" then
+		vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes("<Esc>", true, false, true), "nx", false)
+	end
 end
 
 return M

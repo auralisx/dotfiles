@@ -63,7 +63,7 @@ o.foldtext = "" -- Use default fold line display
 -- File and buffer settings
 -- -----------------------------------------------------------------------------
 
-o.autowrite = true -- Save file when switching buffers
+-- o.autowrite = true -- Save file when switching buffers
 o.autoread = true -- Detect changes outside Nvim
 o.swapfile = false -- Disable swap files
 o.backup = false -- Disable backup files
@@ -123,9 +123,6 @@ o.breakindent = true -- Indent wrapped lines to match original
 
 o.showtabline = 1 -- Show tabline (0=never, 1=when multiple tabs, 2=always)
 o.winborder = "rounded" -- Rounded borders for windows and popups
-
-o.conceallevel = 2 -- Hide markup in files like Markdown
-o.concealcursor = "" -- Show concealed text outside insert mode
 
 o.virtualedit = "block" -- Allow cursor beyond end of line in block mode
 o.smoothscroll = true -- Smooth scrolling (if terminal supports it)

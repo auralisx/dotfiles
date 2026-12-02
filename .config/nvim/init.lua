@@ -24,7 +24,6 @@ local disabled_built_ins = {
 	"gzip",
 	"tutor",
 	"tutor_mode_plugin",
-	"tarPlugin",
 }
 
 for _, plugin in ipairs(disabled_built_ins) do
@@ -36,9 +35,27 @@ end
 g.mapleader = vim.keycode("<space>")
 g.maplocalleader = vim.keycode("\\")
 
--- Core options and settings
-require("config.options")
-require("config.autocmds")
-require("config.keymaps.editing")
-require("config.keymaps.qol")
-require("config.keymaps.navigation")
+-- Auto-require everything in lua/config/ (options first, then alphabetically)
+local config_dir = vim.fn.stdpath("config") .. "/lua/config"
+local modules = {}
+
+for name, kind in vim.fs.dir(config_dir, { depth = math.huge, follow = true }) do
+	if kind == "file" and name:sub(-4) == ".lua" then
+		local mod = "config." .. name:gsub("/init%.lua$", ""):gsub("%.lua$", ""):gsub("/", ".")
+		table.insert(modules, mod)
+	end
+end
+
+table.sort(modules, function(a, b)
+	if a == "config.options" then
+		return true
+	end
+	if b == "config.options" then
+		return false
+	end
+	return a < b
+end)
+
+for _, mod in ipairs(modules) do
+	require(mod)
+end

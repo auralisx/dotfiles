@@ -1,6 +1,0 @@
--- vim.pack.add({ "https://github.com/dont-be-evil-company/kulala.nvim" })
---
--- require("kulala").setup({
--- 	global_keymaps = true,
--- 	global_keymaps_prefix = "<leader>R",
--- })

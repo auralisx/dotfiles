@@ -8,12 +8,17 @@ local buffer_group = augroup("buffer_behavior")
 -- Autosave on focus/buffer change (Zed-style).
 vim.api.nvim_create_autocmd({ "BufLeave", "FocusLost" }, {
 	group = buffer_group,
-	callback = function()
-		if vim.bo.modified and vim.bo.buftype == "" and vim.fn.expand("%") ~= "" then
-			vim.cmd("silent! update | redraw")
+	callback = function(args)
+		local buf = args.buf
+		if vim.bo[buf].modified and vim.bo[buf].buftype == "" and vim.api.nvim_buf_get_name(buf) ~= "" then
+			vim.b[buf].skip_format = true
+			pcall(vim.api.nvim_buf_call, buf, function()
+				vim.cmd("silent! update")
+			end)
+			vim.b[buf].skip_format = nil
 		end
 	end,
-	desc = "Autosave on focus or buffer change",
+	desc = "Autosave on focus or buffer change (without formatting)",
 })
 
 -- Pick up changes made outside Neovim (autoread only works after a checktime)
@@ -157,15 +162,6 @@ vim.api.nvim_create_autocmd("FileType", {
 	callback = function()
 		vim.opt_local.wrap = true
 		vim.opt_local.spell = true
-	end,
-})
-
--- Fix conceallevel for json files
-vim.api.nvim_create_autocmd({ "FileType" }, {
-	group = lang_group,
-	pattern = { "json", "jsonc", "json5" },
-	callback = function()
-		vim.opt_local.conceallevel = 0
 	end,
 })
 

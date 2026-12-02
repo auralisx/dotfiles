@@ -7,6 +7,9 @@ vim.pack.add({
 	"https://github.com/rachartier/tiny-code-action.nvim",
 })
 
+local keys = require("features.keys")
+keys.group("<Leader>c", "+Code")
+
 vim.schedule(function()
 	-- Per-server settings must be registered BEFORE mason-lspconfig enables servers.
 	vim.lsp.config("lua_ls", {
@@ -42,8 +45,15 @@ vim.schedule(function()
 	})
 
 	require("mason").setup()
+
+  vim.lsp.config("*", {
+		capabilities = require("blink.cmp").get_lsp_capabilities(),
+	})
+
 	-- automatic_enable (default) enables every server installed through mason
 	require("mason-lspconfig").setup()
+	vim.lsp.enable("rust_analyzer")
+
 	require("mason-tool-installer").setup({
 		ensure_installed = {
 			-- language servers
@@ -69,12 +79,46 @@ vim.schedule(function()
 	})
 end)
 
-vim.api.nvim_create_autocmd("InsertEnter", {
-	once = true,
-	callback = function()
-		local function code_action()
-			require("tiny-code-action").code_action()
-		end
-		vim.keymap.set({ "n", "x" }, "<leader>ca", code_action, { desc = "Code action" })
+local tiny_configured = false
+
+vim.api.nvim_create_autocmd("LspAttach", {
+	group = vim.api.nvim_create_augroup("SK_LspKeys", { clear = true }),
+	callback = function(args)
+		keys.set({
+			{
+				"<leader>ca",
+				function()
+					local tca = require("tiny-code-action")
+					if not tiny_configured then
+						tca.setup({ picker = "snacks" })
+						tiny_configured = true
+					end
+					tca.code_action()
+				end,
+				mode = { "n", "x" },
+				desc = "Code action",
+			},
+			{
+				"<leader>cR",
+				function()
+					Snacks.rename.rename_file()
+				end,
+				desc = "Rename File (LSP aware)",
+			},
+			{
+				"]]",
+				function()
+					Snacks.words.jump(vim.v.count1)
+				end,
+				desc = "Next Reference",
+			},
+			{
+				"[[",
+				function()
+					Snacks.words.jump(-vim.v.count1)
+				end,
+				desc = "Prev Reference",
+			},
+		}, { buffer = args.buf })
 	end,
 })

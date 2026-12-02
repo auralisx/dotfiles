@@ -111,8 +111,11 @@ local function get_short_path(root, depth)
 		return ""
 	end
 
+	-- if not root then
+	-- 	return " %f"
+	-- end
 	if not root then
-		return " %f"
+		return vim.fn.fnamemodify(file, ":~:.")
 	end
 
 	-- make path relative to project root
@@ -165,10 +168,12 @@ end
 
 function M.render()
 	local root = get_root()
+	local path = get_short_path(root, 3)
 
 	local left = combine({
 		get_project(root),
-		M.hl("Fg", "󰈙 " .. get_short_path(root, 3)),
+		-- M.hl("Fg", "󰈙 " .. get_short_path(root, 3)),
+		path ~= "" and M.hl("Fg", "󰈙 " .. path) or "",
 		M.hl("Red", "%m%r"),
 		vim.diagnostic.status(),
 		vim.ui.progress_status(),
@@ -176,7 +181,7 @@ function M.render()
 
 	local right = combine({
 		get_lsp(),
-		vim.lsp.status(),
+		-- vim.lsp.status(),
 		M.hl("Yellow", "%y"),
 		M.hl("Purple", "%l:%c"),
 		M.hl("Cyan", "%P"),
@@ -215,7 +220,7 @@ function M.setup()
 	})
 
 	-- everything else just needs a redraw, not a highlight rebuild
-	vim.api.nvim_create_autocmd({ "BufEnter", "ModeChanged", "DiagnosticChanged", "LspAttach" }, {
+	vim.api.nvim_create_autocmd({ "BufEnter", "DiagnosticChanged", "LspAttach", "LspDetach" }, {
 		group = group,
 		callback = function()
 			vim.cmd.redrawstatus()

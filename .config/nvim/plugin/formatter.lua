@@ -16,6 +16,10 @@ vim.schedule(function()
 			sql = { "sql_formatter" },
 			json = { "biome", "prettierd", stop_after_first = true },
 			html = { "prettierd" },
+			css = { "prettierd" },
+			scss = { "prettierd" },
+			yaml = { "prettierd" },
+			jsonc = { "biome", "prettierd", stop_after_first = true },
 			javascript = { "biome", "prettierd", stop_after_first = true },
 			javascriptreact = { "biome", "prettierd", stop_after_first = true },
 			typescript = { "biome", "prettierd", stop_after_first = true },
@@ -24,19 +28,20 @@ vim.schedule(function()
 			php = { "php_cs_fixer" },
 			sh = { "shfmt" },
 		},
-		format_on_save = {
-			lsp_format = "fallback",
-			timeout_ms = 500,
-		},
+		-- format_on_save = {
+		-- 	lsp_format = "fallback",
+		-- 	timeout_ms = 500,
+		-- },
+		format_on_save = function(bufnr)
+			if vim.b[bufnr].skip_format then
+				return
+			end
+			return {
+				lsp_format = "fallback",
+				timeout_ms = 500,
+			}
+		end,
 	})
 
 	vim.o.formatexpr = "v:lua.require'conform'.formatexpr()"
-	-- Format on save
-	-- vim.api.nvim_create_autocmd("BufWritePre", {
-	-- 	group = vim.api.nvim_create_augroup("Conform", { clear = true }),
-	-- 	pattern = "*",
-	-- 	callback = function(args)
-	-- 		require("conform").format({ bufnr = args.buf })
-	-- 	end,
-	-- })
 end)

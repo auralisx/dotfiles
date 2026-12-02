@@ -5,10 +5,28 @@ vim.pack.add({
 	"https://github.com/rafamadriz/friendly-snippets",
 })
 
-require("blink.cmp").build():pwait()
+vim.api.nvim_create_autocmd("PackChanged", {
+	group = vim.api.nvim_create_augroup("Blink-Build", { clear = true }),
+	callback = function(ev)
+		local name, kind = ev.data.spec.name, ev.data.kind
+		if name == "blink.cmp" and kind == "update" then
+			if not ev.data.active then
+				vim.cmd.packadd("blink.cmp")
+			end
+			require("blink.cmp").build():pwait()
+		end
+	end,
+})
+
+-- require("blink.cmp").build():pwait()
 
 vim.schedule(function()
-	require("blink.cmp").setup({
+	local blink = require("blink.cmp")
+	if not blink.library_available() then
+		blink.build():pwait()
+	end
+
+	blink.setup({
 		keymap = {
 			preset = "default",
 		},

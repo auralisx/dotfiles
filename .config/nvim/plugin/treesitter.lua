@@ -18,17 +18,47 @@ vim.pack.add({
 	"https://github.com/windwp/nvim-ts-autotag",
 })
 
-require("nvim-treesitter").install({
+local ensure_installed = {
 	"bash",
-	"html",
+	"blade",
 	"css",
+	"html",
 	"javascript",
 	"json",
 	"lua",
 	"markdown",
 	"markdown_inline",
-	"typescript",
-	"rust",
 	"php",
+	"php_only",
+	"rust",
+	"typescript",
+}
+
+local installed = require("nvim-treesitter.config").get_installed()
+local to_install = vim.iter(ensure_installed)
+	:filter(function(parser)
+		return not vim.tbl_contains(installed, parser)
+	end)
+	:totable()
+
+if #to_install > 0 then
+	require("nvim-treesitter").install(to_install)
+end
+
+vim.api.nvim_create_autocmd("FileType", {
+	group = vim.api.nvim_create_augroup("TS-Enable", { clear = true }),
+	callback = function(args)
+		if vim.bo[args.buf].buftype ~= "" then
+			return
+		end
+		if pcall(vim.treesitter.start, args.buf) then
+			vim.bo[args.buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+		end
+	end,
 })
-require("nvim-ts-autotag").setup()
+
+require("nvim-ts-autotag").setup({
+	aliases = {
+		["blade"] = "html",
+	},
+})

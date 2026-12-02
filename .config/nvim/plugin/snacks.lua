@@ -19,6 +19,15 @@ require("snacks").setup({
 	words = { enabled = true }, -- auto-highlight LSP references, jump with ]] / [[
 })
 
+local keys = require("features.keys")
+keys.group("<Leader>b", "+Buffer")
+keys.group("<Leader>f", "+Find")
+keys.group("<Leader>g", "+Git")
+keys.group("<Leader>n", "+Notifications")
+keys.group("<Leader>o", "+Open")
+keys.group("<Leader>s", "+Search")
+keys.group("<Leader>t", "+Toggle")
+
 require("features.keys").set({
 	-- Top Pickers
 	{
@@ -416,28 +425,6 @@ require("features.keys").set({
 		end,
 		desc = "LSP Workspace Symbols",
 	},
-	{
-		"<leader>cR",
-		function()
-			Snacks.rename.rename_file()
-		end,
-		desc = "Rename File (LSP aware)",
-	},
-	-- words: jump between LSP references (normal mode only: in terminals `]]` / `[[` are shell input)
-	{
-		"]]",
-		function()
-			Snacks.words.jump(vim.v.count1)
-		end,
-		desc = "Next Reference",
-	},
-	{
-		"[[",
-		function()
-			Snacks.words.jump(-vim.v.count1)
-		end,
-		desc = "Prev Reference",
-	},
 	-- Buffer
 	{
 		"<leader>bd",
@@ -541,6 +528,7 @@ Snacks.toggle.diagnostics():map("<leader>td")
 Snacks.toggle.treesitter():map("<leader>tT")
 Snacks.toggle.indent():map("<leader>tg")
 Snacks.toggle.dim():map("<leader>tD")
+Snacks.toggle.inlay_hints():map("<leader>ti")
 
 -- Debug helpers: `dd(some_table)` pretty-prints, `bt()` prints a backtrace
 _G.dd = function(...)
