@@ -110,5 +110,5 @@ mise activate fish | source
 
 # Keychain for ssh-agent
 if status is-interactive
-    SHELL=/usr/bin/fish keychain --eval --quiet id_ed25519 | source
+    SHELL=/usr/bin/fish keychain add --eval --quiet --immediate ~/.ssh/id_ed25519 | source
 end
