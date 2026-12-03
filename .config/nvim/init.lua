@@ -14,7 +14,7 @@ g.loaded_ruby_provider = 0
 -- Disable aggressive default Markdown syntax rules
 g.markdown_recommended_style = 0
 
-local disabled_built_ins = {
+for _, plugin in ipairs({
 	"netrw",
 	"netrwPlugin",
 	"zip",
@@ -24,9 +24,7 @@ local disabled_built_ins = {
 	"gzip",
 	"tutor",
 	"tutor_mode_plugin",
-}
-
-for _, plugin in ipairs(disabled_built_ins) do
+}) do
 	vim.g["loaded_" .. plugin] = 1
 end
 
@@ -59,3 +57,15 @@ end)
 for _, mod in ipairs(modules) do
 	require(mod)
 end
+
+vim.cmd.packadd("nvim.undotree")
+vim.cmd.packadd("nvim.difftool")
+
+vim.keymap.set("n", "<leader>u", ":Undotree<CR>", { desc = "Toggle Undotree" })
+
+-- Enable the new UI
+require("vim._core.ui2").enable({})
+
+-- Initialize the statusline module
+local statusline = require("features.statusline")
+statusline.setup()

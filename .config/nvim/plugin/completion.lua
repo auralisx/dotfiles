@@ -1,7 +1,6 @@
 vim.pack.add({
 	"https://github.com/saghen/blink.lib",
 	"https://github.com/saghen/blink.cmp",
-	"https://github.com/mikavilpas/blink-ripgrep.nvim",
 	"https://github.com/rafamadriz/friendly-snippets",
 })
 
@@ -55,25 +54,9 @@ vim.schedule(function()
 				"snippets",
 				"buffer",
 			},
-			per_filetype = {
-				sql = { "lsp", "snippets", "buffer" },
-				markdown = { "lsp", "path", "snippets", "buffer", "ripgrep" },
-				text = { "path", "buffer", "ripgrep" },
-				gitcommit = { "buffer", "ripgrep" },
-			},
 			providers = {
 				lsp = {
 					score_offset = 90,
-				},
-				ripgrep = {
-					module = "blink-ripgrep",
-					name = "Ripgrep",
-					opts = {
-						prefix_min_len = 3,
-						backend = {
-							use = "gitgrep-or-ripgrep",
-						},
-					},
 				},
 			},
 		},

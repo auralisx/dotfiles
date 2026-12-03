@@ -4,7 +4,6 @@ vim.pack.add({
 	"https://github.com/mason-org/mason-lspconfig.nvim",
 	"https://github.com/WhoIsSethDaniel/mason-tool-installer.nvim",
 	"https://github.com/b0o/SchemaStore.nvim",
-	"https://github.com/rachartier/tiny-code-action.nvim",
 })
 
 local keys = require("features.keys")
@@ -46,7 +45,7 @@ vim.schedule(function()
 
 	require("mason").setup()
 
-  vim.lsp.config("*", {
+	vim.lsp.config("*", {
 		capabilities = require("blink.cmp").get_lsp_capabilities(),
 	})
 
@@ -79,25 +78,10 @@ vim.schedule(function()
 	})
 end)
 
-local tiny_configured = false
-
 vim.api.nvim_create_autocmd("LspAttach", {
 	group = vim.api.nvim_create_augroup("SK_LspKeys", { clear = true }),
 	callback = function(args)
 		keys.set({
-			{
-				"<leader>ca",
-				function()
-					local tca = require("tiny-code-action")
-					if not tiny_configured then
-						tca.setup({ picker = "snacks" })
-						tiny_configured = true
-					end
-					tca.code_action()
-				end,
-				mode = { "n", "x" },
-				desc = "Code action",
-			},
 			{
 				"<leader>cR",
 				function()
