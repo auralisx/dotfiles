@@ -146,9 +146,9 @@ function update-all --description "Update every package manager"
     echo "==> Yazi plugins"
     ya pkg upgrade
 
-    # echo
-    # echo "==> Mise (global)"
-    # mise upgrade --global
+    echo
+    echo "==> Mise (global)"
+    mise upgrade --global
 
     echo
     echo "==> Dotfiles package drift"

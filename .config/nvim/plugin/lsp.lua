@@ -16,6 +16,7 @@ vim.schedule(function()
 		"phpantom_lsp",
 		"ruff",
 		"rust_analyzer",
+		"tsc",
 		"ty",
 	})
 end)

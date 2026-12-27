@@ -85,7 +85,7 @@ vim.schedule(function()
 		end,
 	})
 
-	-- Add Branch to left of the statusline
+	-- Show the branch after the file info in the statusline
 	local statusline = require("features.statusline")
 
 	statusline.register("left", function()
@@ -94,6 +94,32 @@ vim.schedule(function()
 			return ""
 		end
 
-		return statusline.hl("Boolean", "  " .. branch)
+		return statusline.hl("Boolean", "[ " .. statusline.escape(branch) .. "]")
 	end)
+
+	-- Lines added, changed, and removed in the current file (e.g. "+12 ~3 -1")
+	statusline.register("left", function()
+		local status = vim.b.gitsigns_status_dict or {}
+		local parts = {}
+		for _, item in ipairs({
+			{ "String", "+", status.added },
+			{ "DiagnosticWarn", "~", status.changed },
+			{ "DiagnosticError", "-", status.removed },
+		}) do
+			local hl, sign, count = item[1], item[2], item[3] or 0
+			if count > 0 then
+				table.insert(parts, statusline.hl(hl, sign .. count))
+			end
+		end
+		return table.concat(parts, " ")
+	end)
+
+	vim.api.nvim_create_autocmd("User", {
+		group = vim.api.nvim_create_augroup("SK_GitStatusline", { clear = true }),
+		pattern = "GitSignsUpdate",
+		callback = function()
+			vim.cmd.redrawstatus()
+		end,
+		desc = "Refresh git changes in the statusline",
+	})
 end)

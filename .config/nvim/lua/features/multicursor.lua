@@ -19,9 +19,22 @@ local function has_cursor(buf, row, col)
 	return #vim.api.nvim_buf_get_extmarks(buf, ns, { row, col }, { row, col }, {}) > 0
 end
 
+local function in_visual()
+	local mode = vim.fn.mode()
+	return mode == "v" or mode == "V" or mode == "\22"
+end
+
+-- True if the cursor sits at the start of a match for `pat`
+local function on_match(pat)
+	local cur = vim.api.nvim_win_get_cursor(0)
+	local pos = vim.fn.searchpos(pat, "cnW")
+	return pos[1] == cur[1] and pos[2] - 1 == cur[2]
+end
+
+-- Patterns use \C so "foo" never matches "Foo", regardless of 'ignorecase'
 local function get_pattern_and_start()
 	local mode = vim.fn.mode()
-	if mode == "v" or mode == "V" or mode == "\22" then
+	if in_visual() then
 		local s = vim.fn.getpos("v")
 		local e = vim.fn.getpos(".")
 		local sr, sc, er, ec = s[2], s[3], e[2], e[3]
@@ -51,7 +64,7 @@ local function get_pattern_and_start()
 		if text == "" then
 			return nil
 		end
-		local pat = "\\V" .. vim.fn.escape(text, "\\"):gsub("\n", "\\n")
+		local pat = "\\C\\V" .. vim.fn.escape(text, "\\"):gsub("\n", "\\n")
 		return pat, sr - 1, sc - 1
 	end
 
@@ -59,7 +72,7 @@ local function get_pattern_and_start()
 	if word == "" then
 		return nil
 	end
-	local pat = "\\V\\<" .. vim.fn.escape(word, "\\") .. "\\>"
+	local pat = "\\C\\V\\<" .. vim.fn.escape(word, "\\") .. "\\>"
 	local wstart = vim.fn.searchpos(pat, "bcWn")
 	if wstart[1] > 0 then
 		return pat, wstart[1] - 1, wstart[2] - 1
@@ -73,7 +86,9 @@ function M.add_next()
 	local marks = get_marks(buf)
 	local pat, start_r, start_c
 
-	if #marks == 0 or not last_pat[buf] then
+	-- Continue the current session only if we are still on one of its matches;
+	-- a new selection or a different word starts a new pattern.
+	if #marks == 0 or not last_pat[buf] or in_visual() or not on_match(last_pat[buf]) then
 		pat, start_r, start_c = get_pattern_and_start()
 		if not pat then
 			return

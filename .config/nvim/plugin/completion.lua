@@ -54,11 +54,6 @@ vim.schedule(function()
 				"snippets",
 				"buffer",
 			},
-			providers = {
-				lsp = {
-					score_offset = 90,
-				},
-			},
 		},
 		cmdline = {
 			keymap = { preset = "inherit" },

@@ -210,6 +210,12 @@ install_rust_tools() {
   fi
 }
 
+# Global tools listed in .config/mise/config.toml
+install_mise_tools() {
+  info "Installing mise tools..."
+  mise -C "$HOME" install
+}
+
 # ───────────────────────────────────────────────────────────
 # Run
 # ───────────────────────────────────────────────────────────
@@ -224,6 +230,7 @@ case "${1:-}" in
     setup_snapper
     setup_rootless_podman
     install_rust_tools
+    install_mise_tools
     info "Setup complete."
     ;;
   --link)

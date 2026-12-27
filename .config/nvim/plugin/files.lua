@@ -1,20 +1,14 @@
 vim.pack.add({
-	"https://github.com/mikavilpas/yazi.nvim",
-	"https://github.com/nvim-lua/plenary.nvim",
 	"https://github.com/MagicDuck/grug-far.nvim",
 })
-require("yazi").setup({})
 
 vim.schedule(function()
 	-- Yazi
-	-- vim.keymap.set("n", "<leader>ty", "<cmd>Yazi toggle<cr>", { desc = "Resume the last yazi session" })
 	vim.keymap.set("n", "<leader>ty", function()
-		if vim.bo.buftype == "" and vim.fn.expand("%:p") ~= "" then
-			vim.cmd("Yazi")
-		else
-			vim.cmd("Yazi cwd")
-		end
-	end, { desc = "Toggle Yazi" })
+		-- Start on the current file, or in the working directory if it isn't on disk
+		local file = vim.api.nvim_buf_get_name(0)
+		require("features.yazi").open(vim.uv.fs_stat(file) and file or nil)
+	end, { desc = "Open Yazi" })
 
 	-- Search and Replace
 	local grug_configured = false

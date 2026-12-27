@@ -46,12 +46,4 @@ vim.schedule(function()
 	vim.keymap.set({ "c" }, "<c-s>", function()
 		require("flash").toggle()
 	end, { desc = "Toggle Flash Search" })
-	vim.keymap.set({ "n", "x", "o" }, "<c-space>", function()
-		require("flash").treesitter({
-			actions = {
-				["<c-space>"] = "next",
-				["<BS>"] = "prev",
-			},
-		})
-	end, { desc = "Treesitter Incremental Selection" })
 end)

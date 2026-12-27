@@ -60,13 +60,6 @@ keys.set({
 	},
 	-- find
 	{
-		"<leader>fb",
-		function()
-			Snacks.picker.buffers()
-		end,
-		desc = "Buffers",
-	},
-	{
 		"<leader>fc",
 		function()
 			Snacks.picker.files({ cwd = vim.fn.stdpath("config") })
@@ -204,13 +197,6 @@ keys.set({
 		desc = "Grep Open Buffers",
 	},
 	{
-		"<leader>sg",
-		function()
-			Snacks.picker.grep()
-		end,
-		desc = "Grep",
-	},
-	{
 		"<leader>sw",
 		function()
 			Snacks.picker.grep_word()
@@ -239,13 +225,6 @@ keys.set({
 			Snacks.picker.autocmds()
 		end,
 		desc = "Autocmds",
-	},
-	{
-		"<leader>sc",
-		function()
-			Snacks.picker.command_history()
-		end,
-		desc = "Command History",
 	},
 	{
 		"<leader>sC",
