@@ -1,0 +1,148 @@
+include "outputs.kdl"
+include "input.kdl"
+include "layout.kdl"
+include "rules.kdl"
+include "recent-windows.kdl"
+include "misc.kdl"
+include "animations.kdl"
+
+binds {
+    Mod+Shift+Slash { show-hotkey-overlay; }
+
+    Mod+Shift+Ctrl+Q hotkey-overlay-title="<b>Niri: </b> Quit Niri" { quit skip-confirmation=true; }
+    Mod+Space hotkey-overlay-title="<b>Niri: </b> Toggle Overview" repeat=false { toggle-overview; }
+    Mod+Q hotkey-overlay-title="<b>Niri: </b> Close Window" repeat=false { close-window; }
+
+    Mod+Shift+Ctrl+R hotkey-overlay-title="<b>System: </b> Reboot" repeat=false { spawn "systemctl" "reboot"; }
+    Mod+Shift+Ctrl+X hotkey-overlay-title="<b>System: </b> Shutdown" repeat=false { spawn "systemctl" "poweroff" "-i"; }
+    Mod+Shift+Ctrl+B hotkey-overlay-title="<b>System: </b> System Monitor" repeat=false {
+        spawn "ghostty" "-e" "btm" "-gua" "--enable_cache_memory" "--hide_k_threads" "--process_memory_as_value" "--battery" "--default_widget_type" "processes";
+    }
+
+    // Screenshots
+    Print hotkey-overlay-title="<b>Screenshot: </b> Region" { screenshot show-pointer=false; }
+    Shift+Print hotkey-overlay-title="<b>Screenshot: </b> Screen" { screenshot-screen write-to-disk=false show-pointer=false; }
+    Ctrl+Print hotkey-overlay-title="<b>Screenshot: </b> Window" { screenshot-window write-to-disk=false show-pointer=false; }
+    Mod+Print hotkey-overlay-title="<b>Screenshot: </b> Noctalia Annotation" allow-when-locked=true { spawn "noctalia" "msg" "screenshot-annotate"; }
+
+    // Noctalia
+    Mod+Shift+Ctrl+U hotkey-overlay-title="<b>System: </b> Update Noctalia Config" repeat=false {
+        spawn-sh "noctalia config export full > $HOME/dotfiles/.config/noctalia/config.toml";
+    }
+    Mod+Shift+Ctrl+L hotkey-overlay-title="<b>Session: </b> Noctalia Lock" allow-when-locked=true { spawn "noctalia" "msg" "session" "lock"; }
+    Mod+Shift+Ctrl+S hotkey-overlay-title="<b>Session: </b> Noctalia Lock & Suspend" allow-when-locked=true { spawn "noctalia" "msg" "session" "lock-and-suspend"; }
+    Mod+Shift+Ctrl+N hotkey-overlay-title="<b>Display: </b> Noctalia Night Light Toggle" { spawn "noctalia" "msg" "nightlight-force-toggle"; }
+    Mod+Shift+Ctrl+I hotkey-overlay-title="<b>Idle: </b> Noctalia Caffeine" allow-when-locked=true { spawn "noctalia" "msg" "caffeine-toggle"; }
+    Mod+Alt+A hotkey-overlay-title="<b>Screen: </b> Noctalia Annotation" allow-when-locked=true { spawn "noctalia" "msg" "annotate"; }
+    Mod+Alt+W hotkey-overlay-title="<b>Wallpaper: </b> Random" { spawn "noctalia" "msg" "wallpaper-random"; }
+    Mod+Alt+P hotkey-overlay-title="<b>Picker: </b> Noctalia Color Picker" { spawn "noctalia" "msg" "color-pick"; }
+    Mod+Semicolon hotkey-overlay-title="<b>Launcher: </b> Noctalia App Launcher" { spawn "noctalia" "msg" "panel-toggle" "launcher"; }
+
+    // Primary Applications & Pickers
+    Mod+Return hotkey-overlay-title="<b>Terminal: </b> Ghostty" { spawn "ghostty"; }
+    Mod+Z hotkey-overlay-title="<b>Terminal: </b> Zellij Session" {
+      spawn-sh "sel=$(zellij ls --short --no-formatting | noctalia dmenu -p 'Zellij session:'); [ -n \"$sel\" ] && ZJ_SEL=\"$sel\" ghostty -e fish -ic 'exec zellij a \"$ZJ_SEL\"'";
+    }
+    Mod+Alt+Menu hotkey-overlay-title="<b>Editor: </b> Open Project in Zed" {
+      spawn-sh "project=$(fd -d 1 --type d . ~/Projects | noctalia dmenu -p 'Open Project: '); [ -n \"$project\" ] && zeditor \"$project\"";
+    }
+
+    Mod+B { spawn "firefox-developer-edition"; }
+    Mod+Alt+B { spawn "vivaldi"; }
+    Mod+Alt+Y { spawn "chromium"; }
+    Mod+Alt+E { spawn "nautilus"; }
+    Mod+Menu hotkey-overlay-title="<b>Clipboard: </b> Noctalia Clipboard" { spawn "noctalia" "msg" "panel-toggle" "clipboard"; }
+
+    // Audio & Brightness
+    XF86AudioRaiseVolume allow-when-locked=true { spawn "noctalia" "msg" "volume-up"; }
+    XF86AudioLowerVolume allow-when-locked=true { spawn "noctalia" "msg" "volume-down"; }
+    XF86AudioMute        allow-when-locked=true { spawn "noctalia" "msg" "volume-mute"; }
+    XF86MonBrightnessUp  allow-when-locked=true { spawn "noctalia" "msg" "brightness-up"; }
+    XF86MonBrightnessDown allow-when-locked=true { spawn "noctalia" "msg" "brightness-down"; }
+    Mod+XF86MonBrightnessUp  allow-when-locked=true { spawn "noctalia" "msg" "brightness-set 100%"; }
+    Mod+XF86MonBrightnessDown allow-when-locked=true { spawn "noctalia" "msg" "brightness-set 5%"; }
+
+    // Vim navigation: seamlessly crosses workspaces & monitors at edges
+    Mod+H { focus-column-or-monitor-left; }
+    Mod+J { focus-window-or-workspace-down; }
+    Mod+K { focus-window-or-workspace-up; }
+    Mod+L { focus-column-or-monitor-right; }
+
+    Mod+Shift+H { move-column-left-or-to-monitor-left; }
+    Mod+Shift+J { move-window-down-or-to-workspace-down; }
+    Mod+Shift+K { move-window-up-or-to-workspace-up; }
+    Mod+Shift+L { move-column-right-or-to-monitor-right; }
+
+    // Arrow keys: direct monitor & workspace switching
+    Mod+Left  { focus-monitor-left; }
+    Mod+Right { focus-monitor-right; }
+    Mod+Up    { focus-workspace-up; }
+    Mod+Down  { focus-workspace-down; }
+
+    Mod+Shift+Left  { move-window-to-monitor-left; }
+    Mod+Shift+Right { move-window-to-monitor-right; }
+    Mod+Shift+Up    { move-window-to-workspace-up; }
+    Mod+Shift+Down  { move-window-to-workspace-down; }
+
+    Mod+Ctrl+Left  { move-column-to-monitor-left; }
+    Mod+Ctrl+Right { move-column-to-monitor-right; }
+    Mod+Ctrl+Up    { move-column-to-workspace-up; }
+    Mod+Ctrl+Down  { move-column-to-workspace-down; }
+
+    Mod+Shift+Ctrl+Left  { move-workspace-to-monitor-left; }
+    Mod+Shift+Ctrl+Right { move-workspace-to-monitor-right; }
+    Mod+Shift+Ctrl+Up    { move-workspace-up; }
+    Mod+Shift+Ctrl+Down  { move-workspace-down; }
+
+    // Scroll wheel navigation
+    Mod+WheelScrollDown       cooldown-ms=150 { focus-workspace-down; }
+    Mod+WheelScrollUp         cooldown-ms=150 { focus-workspace-up; }
+    Mod+Ctrl+WheelScrollDown  cooldown-ms=150 { move-column-to-workspace-down; }
+    Mod+Ctrl+WheelScrollUp    cooldown-ms=150 { move-column-to-workspace-up; }
+    Mod+Shift+WheelScrollDown      { focus-column-right; }
+    Mod+Shift+WheelScrollUp        { focus-column-left; }
+    Mod+Ctrl+Shift+WheelScrollDown { move-column-right; }
+    Mod+Ctrl+Shift+WheelScrollUp   { move-column-left; }
+
+    // Column & Window management
+    Mod+Home       { focus-column-first; }
+    Mod+End        { focus-column-last; }
+    Mod+Shift+Home { move-column-to-first; }
+    Mod+Shift+End  { move-column-to-last; }
+
+    Mod+Comma  { consume-or-expel-window-left; }
+    Mod+Period { consume-or-expel-window-right; }
+
+    Mod+R       { switch-preset-column-width; }
+    Mod+Shift+R { switch-preset-window-height; }
+    Mod+Ctrl+R  { reset-window-height; }
+    Mod+C       { center-column; }
+    Mod+M       { maximize-column; }
+    Mod+Shift+M { fullscreen-window; }
+    Mod+Alt+M   { toggle-windowed-fullscreen; }
+    Mod+Ctrl+F  { expand-column-to-available-width; }
+
+    Mod+F       { toggle-window-floating; }
+    Mod+Shift+F { switch-focus-between-floating-and-tiling; }
+    Mod+T       { toggle-column-tabbed-display; }
+
+    Mod+Minus       { set-column-width "-10%"; }
+    Mod+Equal       { set-column-width "+10%"; }
+    Mod+Shift+Minus { set-window-height "-10%"; }
+    Mod+Shift+Equal { set-window-height "+10%"; }
+
+    // Named workspaces
+    Mod+D { focus-workspace "dev"; }
+    Mod+W { focus-workspace "web"; }
+    Mod+E { focus-workspace "entertainment"; }
+
+    Mod+Shift+D { move-window-to-workspace "dev"; }
+    Mod+Shift+W { move-window-to-workspace "web"; }
+    Mod+Shift+E { move-window-to-workspace "entertainment"; }
+
+    Mod+Ctrl+D { move-column-to-workspace "dev"; }
+    Mod+Ctrl+W { move-column-to-workspace "web"; }
+    Mod+Ctrl+E { move-column-to-workspace "entertainment"; }
+
+    Mod+Shift+Ctrl+Escape allow-inhibiting=false { toggle-keyboard-shortcuts-inhibit; }
+}

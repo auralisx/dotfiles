@@ -1,0 +1,86 @@
+# Desktop Env (Wayland)
+niri
+xdg-desktop-portal-gtk
+xdg-desktop-portal-gnome
+oo7
+gvfs-mtp
+xwayland-satellite
+base-devel
+
+# Desktop Utilities (Noctalia replaces waybar/fuzzel/swaync/hypridle/etc.)
+noctalia
+reflector
+wl-clipboard
+swayimg
+adw-gtk-theme
+udiskie
+qt6ct
+
+# Audio
+pavucontrol
+sof-firmware
+
+# Fonts
+ttf-firacode-nerd
+
+# Desktop packages and utilities
+firefox-developer-edition
+vivaldi
+chromium
+mpv
+obs-studio
+pacman-contrib
+rsync
+discord
+
+# Snapshot
+snapper
+btrfs-assistant
+snap-pac
+
+# Terminal and Shell
+ghostty
+fish
+eza
+starship
+lazygit
+zellij
+bat
+bottom
+ast-grep
+github-cli
+keychain
+yazi
+jq
+resvg
+fd
+imagemagick
+poppler
+ouch
+ffmpeg
+7zip
+fzf
+ripgrep
+zoxide
+
+# Dev
+neovim
+zed
+tree-sitter-cli
+opencode
+nix
+mise
+git-delta
+podman
+podman-compose
+rustup
+cargo-binstall
+stylua
+lua-language-server
+markdown-oxide
+biome
+ty
+ruff
+composer
+vscode-css-languageserver
+vscode-html-languageserver

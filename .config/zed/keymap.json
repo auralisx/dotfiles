@@ -1,0 +1,278 @@
+[
+  {
+    "context": "(VimControl && !menu)",
+    "bindings": {
+      "space": null, // Disable the default action vim::WrappingRight
+    },
+  },
+  {
+    "context": "vim_operator == a || vim_operator == i || vim_operator == cs",
+    "bindings": {
+      // mini.ai plugin behavior
+      "q": "vim::MiniQuotes",
+      "b": "vim::MiniBrackets",
+    },
+  },
+  {
+    "context": "VimControl && !menu",
+    "bindings": {
+      // ---- files / find (same as nvim) ----
+      "space e": "pane::RevealInProjectPanel",
+      "space space": "file_finder::Toggle",
+      "space f f": "file_finder::Toggle",
+      "space f g": "workspace::NewSearch",
+      "space f s": "outline::Toggle",
+      "space f b": "tab_switcher::ToggleAll",
+      "space f p": "projects::OpenRecent",
+      "space ,": "tab_switcher::ToggleAll", // nvim: <leader>, buffers
+      // ---- search group (<leader>s*) ----
+      "space /": "workspace::NewSearch", // nvim: <leader>/ grep
+      "space s g": "workspace::NewSearch", // nvim: <leader>sg grep
+      "space s s": "outline::Toggle", // nvim: <leader>ss LSP symbols
+      "space s S": "project_symbols::Toggle", // nvim: <leader>sS workspace symbols
+      "space s d": "diagnostics::Deploy",
+      "space s D": "diagnostics::DeployCurrentFile", // nvim: <leader>sD (was `space s f d`)
+      "space s C": "command_palette::Toggle", // nvim: <leader>sC commands
+      "space s k": "zed::OpenKeymap", // nvim: <leader>sk keymaps
+      "space s \"": "vim::ToggleRegistersView", // nvim: <leader>s" registers
+      // ---- git ----
+      "space g g": "git_panel::Toggle",
+      "space g d": "git::Diff",
+      // ---- buffers (<leader>b*) ----
+      "space b d": "pane::CloseActiveItem",
+      "space b c": "pane::CloseOtherItems",
+      "space b x": "pane::CloseAllItems",
+      // ---- yank paths (<leader>y*) ----
+      "space y r p": "workspace::CopyRelativePath",
+      "space y a p": "workspace::CopyPath",
+      "space y a r": "editor::CopyFileLocation", // file:line reference
+      // ---- code (<leader>c*) ----
+      "space c a": "editor::ToggleCodeActions",
+      // ---- toggles (<leader>t*) ----
+      "space t a": "agent::Toggle",
+      "space t o": "outline_panel::Toggle",
+      "space t d": "debug_panel::Toggle", // NOTE: nvim <leader>td = toggle diagnostics
+      "space t r": "vim::ToggleRegistersView",
+      "space t i": "editor::ToggleInlayHints", // nvim: <leader>ti
+      "space t b": "editor::ToggleGitBlameInline", // nvim: <leader>tb
+      "space t W": "editor::ToggleSoftWrap", // nvim: <leader>tW
+      "space t l": "editor::ToggleLineNumbers", // nvim: <leader>tl
+      "space t z": "workspace::ToggleCenteredLayout", // nvim: <leader>tz zen
+      "space t Z": "workspace::ToggleZoom", // nvim: <leader>tZ zoom
+      // ---- terminal (nvim: <C-/>) ----
+      "ctrl-/": "terminal_panel::Toggle",
+      "ctrl-x": "workspace::ToggleAllDocks",
+      // ---- Neovim 0.11 LSP defaults (gr* family) ----
+      "g r n": "editor::Rename", // nvim: grn
+      "g r a": "editor::ToggleCodeActions", // nvim: gra
+      "g r r": "editor::FindAllReferences", // nvim: grr
+      "g r i": "editor::GoToImplementation", // nvim: gri
+      "g r t": "editor::GoToTypeDefinition", // nvim: grt
+      // ---- mini.surround: gsa = add surrounding (shadows Zed's `g s` outline) ----
+      "g s a": "vim::PushAddSurrounds",
+    },
+  },
+  {
+    "context": "vim_mode == normal && !menu",
+    "bindings": {
+      "shift-y": [
+        "workspace::SendKeystrokes",
+        "y $"
+      ],
+      "s": "vim::PushSneak",
+      "shift-s": "vim::PushSneakBackward",
+      // nvim: <leader>yy select all
+      "space y y": [
+        "workspace::SendKeystrokes",
+        "g g V G"
+      ],
+      // nvim: <leader>h* hunk actions (mapped onto Zed's native `d`-prefixed git keys)
+      "space h s": [
+        "workspace::SendKeystrokes",
+        "d O"
+      ], // toggle staged
+      "space h r": [
+        "workspace::SendKeystrokes",
+        "d p"
+      ], // restore (reset) hunk
+      "space h p": [
+        "workspace::SendKeystrokes",
+        "d o"
+      ], // expand / preview hunk
+      // nvim: <C-c> copy / gp paste via system clipboard.
+      // Pair with `"vim": { "use_system_clipboard": "never" }` in settings.json.
+      "ctrl-c": [
+        "workspace::SendKeystrokes",
+        "\" + y"
+      ],
+      "g p": [
+        "workspace::SendKeystrokes",
+        "\" + p"
+      ],
+      // nvim: <C-space> treesitter incremental selection
+      "ctrl-space": [
+        "workspace::SendKeystrokes",
+        "[ x"
+      ],
+    },
+  },
+  {
+    "context": "vim_mode == visual && !menu",
+    "bindings": {
+      // nvim uses `gsa` (mini.surround) in visual mode. Note nvim's visual `S` is flash-treesitter,
+      // so Zed's old `shift-s` => surround binding is dropped to match.
+      "g s a": "vim::PushAddSurrounds",
+      "shift-x": "vim::Exchange",
+      "ctrl-c": [
+        "workspace::SendKeystrokes",
+        "\" + y"
+      ],
+      "g p": [
+        "workspace::SendKeystrokes",
+        "\" + P"
+      ],
+      // nvim: <C-space> / <BS> grow / shrink treesitter selection
+      "ctrl-space": [
+        "workspace::SendKeystrokes",
+        "[ x"
+      ],
+      "backspace": [
+        "workspace::SendKeystrokes",
+        "] x"
+      ],
+    },
+  },
+  {
+    "context": "vim_mode == insert",
+    "bindings": {
+      "j k": "vim::NormalBefore",
+      "k j": "vim::NormalBefore", // nvim only has `jk`; remove this for exact parity
+      "alt-h": "editor::MoveLeft",
+      "alt-l": "editor::MoveRight",
+      // nvim: <A-;> / <A-,> append ; or , at end of line, cursor stays put. (untested in Zed)
+      "alt-;": [
+        "workspace::SendKeystrokes",
+        "escape m z A ; escape ` z i"
+      ],
+      "alt-,": [
+        "workspace::SendKeystrokes",
+        "escape m z A , escape ` z i"
+      ],
+    },
+  },
+  {
+    "context": "EmptyPane || SharedScreen",
+    "bindings": {
+      // work when no editor exists.
+      "space space": "file_finder::Toggle",
+      "space f f": "file_finder::Toggle",
+    },
+  },
+  {
+    "context": "Editor && vim_mode == normal && !menu",
+    "bindings": {
+      "ctrl-w h": "workspace::ActivatePaneLeft",
+      "ctrl-w l": "workspace::ActivatePaneRight",
+      "ctrl-w k": "workspace::ActivatePaneUp",
+      "ctrl-w j": "workspace::ActivatePaneDown",
+      "shift-h": "pane::ActivatePreviousItem",
+      "shift-l": "pane::ActivateNextItem",
+    },
+  },
+  {
+    // nvim: <A-up>/<A-down> move line(s) (n, i, v)
+    "context": "Editor && (vim_mode == normal || vim_mode == visual || vim_mode == insert) && !menu",
+    "bindings": {
+      "alt-down": "editor::MoveLineDown",
+      "alt-up": "editor::MoveLineUp",
+    },
+  },
+  {
+    "context": "Dock",
+    "bindings": {
+      "ctrl-h": "workspace::ActivatePaneLeft",
+      "ctrl-l": "workspace::ActivatePaneRight",
+      "ctrl-k": "workspace::ActivatePaneUp",
+      "ctrl-j": "workspace::ActivatePaneDown",
+      // same ctrl-w hjkl as in editors / nvim
+      "ctrl-w h": "workspace::ActivatePaneLeft",
+      "ctrl-w l": "workspace::ActivatePaneRight",
+      "ctrl-w k": "workspace::ActivatePaneUp",
+      "ctrl-w j": "workspace::ActivatePaneDown",
+      "space e": "workspace::ToggleRightDock",
+      "ctrl-x": "workspace::ToggleAllDocks",
+      "ctrl-/": "terminal_panel::Toggle",
+    },
+  },
+  {
+    "context": "Terminal",
+    "bindings": {
+      "ctrl-/": "terminal_panel::Toggle",
+    },
+  },
+  {
+    "context": "Editor && vim_mode == insert && !menu",
+    "bindings": {
+      "ctrl-c": "editor::Copy",
+      "ctrl-x": "editor::Cut",
+      "ctrl-v": "editor::Paste",
+      "ctrl-z": "editor::Undo",
+      "ctrl-a": "editor::SelectAll",
+      "ctrl-o": "workspace::Open",
+      "ctrl-f": "buffer_search::Deploy",
+    },
+  },
+  {
+    "context": "Picker > Editor",
+    "bindings": {
+      "ctrl-y": "picker::ConfirmCompletion",
+    },
+  },
+  {
+    "context": "(ProjectPanel && not_editing)",
+    "bindings": {
+      "a": "project_panel::NewFile",
+      "shift-a": "project_panel::NewDirectory",
+      "r": "project_panel::Rename",
+      "d": "project_panel::Delete",
+      "x": "project_panel::Cut",
+      "c": "project_panel::Copy",
+      "p": "project_panel::Paste",
+      // Close project panel as project file panel on the right
+      "q": "workspace::ToggleRightDock",
+    },
+  },
+  {
+    "context": "(Editor && edit_prediction)",
+    "bindings": {
+      "tab": null,
+    },
+  },
+  {
+    "context": "(Editor && (edit_prediction && (showing_completions || in_leading_whitespace)))",
+    "bindings": {
+      "ctrl-y": "editor::AcceptEditPrediction",
+      // "alt-l": null
+    },
+  },
+  {
+    "context": "(Editor && edit_prediction)",
+    "bindings": {
+      "ctrl-l": "editor::AcceptEditPrediction",
+    },
+  },
+  // ---------------------------------------------------------------------------
+  // EXPERIMENTAL / OFF BY DEFAULT.
+  // These re-send the key they're bound to, which may loop in Zed. Uncomment one
+  // at a time and test.
+  // ---------------------------------------------------------------------------
+  // {
+  //   "context": "vim_mode == normal && !menu",
+  //   "bindings": {
+  //     "ctrl-d": ["workspace::SendKeystrokes", "ctrl-d z z"],
+  //     "ctrl-u": ["workspace::SendKeystrokes", "ctrl-u z z"],
+  //     "n": ["workspace::SendKeystrokes", "n z z z v"],
+  //     "shift-n": ["workspace::SendKeystrokes", "shift-n z z z v"],
+  //   },
+  // },
+]

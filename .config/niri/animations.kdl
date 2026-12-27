@@ -1,0 +1,4 @@
+animations {
+    // Values below 1.0 speed up all native animations for a snappy feel.
+    slowdown 0.75
+}

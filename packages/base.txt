@@ -1,0 +1,32 @@
+# Base ISO / archinstall packages ignored by `install.sh --check`.
+# On a fresh machine right after archinstall, you can regenerate this with:
+#   pacman -Qqe > ~/dotfiles/packages/base.txt
+
+amd-ucode
+base
+bluez
+bluez-utils
+btrfs-progs
+efibootmgr
+git
+gst-plugin-pipewire
+intel-ucode
+libpulse
+linux
+linux-firmware
+mkinitcpio
+networkmanager
+noto-fonts
+noto-fonts-cjk
+noto-fonts-emoji
+pipewire
+pipewire-alsa
+pipewire-jack
+pipewire-pulse
+power-profiles-daemon
+seahorse
+sudo
+ttf-liberation
+ufw
+wireplumber
+wpa_supplicant
