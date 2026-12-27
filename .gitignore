@@ -1,0 +1,8 @@
+# Secrets / runtime service configs
+.config/opencode/
+
+# Local backups and editor temp files
+*.bak
+*.bak.*
+*.tmp
+*~

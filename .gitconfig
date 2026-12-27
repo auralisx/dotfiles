@@ -6,80 +6,75 @@
 [init]
   defaultBranch = main
 
+[core]
+  editor = nvim
+  pager = delta
+  excludesfile = ~/.config/git/.gitignore
+
+# Sign commits and tags with the SSH key
 [gpg]
-	format = ssh
+  format = ssh
 
 [commit]
   gpgsign = true
-  verbose = true
+  verbose = true            # show the diff while writing the message
 
 [tag]
   gpgsign = true
-  sort = version:refname
+  sort = version:refname    # v1.10 after v1.9
 
-[core]
-  pager = delta
-  editor = nvim
-  excludesfile = ~/.config/git/.gitignore
-
-[interactive]
-  diffFilter = delta --color-only
-
-[delta]
-  navigate = true       # use n/N to jump between hunks
-  side-by-side = true   # optional: side-by-side diffs
-  line-numbers = true
-  dark = true
-
-[diff]
-  algorithm = histogram
-  colorMoved = plain
-  renames = true
-
-[column]
-  ui = auto
-
-[color]
-  ui = auto
-
-[branch]
-  sort = -committerdate
-
-[checkout]
-  defaultRemote = origin
+# Syncing
+[fetch]
+  all = true
+  prune = true              # drop remote branches that were deleted
 
 [pull]
   rebase = true
 
 [push]
-  autoSetupRemote = true
+  autoSetupRemote = true    # no need for --set-upstream on new branches
   followTags = true
-  useForceIfIncludes = true
-  default = simple
-
-[rerere]
-  enabled = true
-  autoupdate = true
-
-[merge]
-  conflictStyle = zdiff3
-
-[mergetool]
-  prompt = false
-  keepBackup = false
-
-[fetch]
-  prune = true
-  pruneTags = true
-  all = true
+  useForceIfIncludes = true # makes --force-with-lease safer
 
 [rebase]
   autoStash = true
   autoSquash = true
-  updateRefs = true
+  updateRefs = true         # keep stacked branches in step
 
-[help]
-	autocorrect = prompt
+# Conflicts
+[merge]
+  conflictStyle = zdiff3    # also show the original text
+
+[mergetool]
+  keepBackup = false
+
+[rerere]
+  enabled = true            # remember how conflicts were resolved
+
+# Display
+[diff]
+  algorithm = histogram
+  colorMoved = plain
+  mnemonicPrefix = true     # i/ and w/ instead of a/ and b/
+  renames = copies
+
+[interactive]
+  diffFilter = delta --color-only
+
+[delta]
+  navigate = true           # n/N to jump between files
+  side-by-side = true
+  line-numbers = true
+  dark = true
+
+[branch]
+  sort = -committerdate     # most recent first
+
+[column]
+  ui = auto
 
 [log]
-	date = human
+  date = human
+
+[help]
+  autocorrect = prompt

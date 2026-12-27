@@ -25,18 +25,30 @@ git -C "$DOTFILES_DIR" remote set-url origin "$DOTFILES_REMOTE"
 git -C "$DOTFILES_DIR" remote -v
 
 # 4. Add the same SSH key to GitHub as a signing key
+# (gh auth login only uploads it as an authentication key)
 echo "==> 4. Adding signing key"
-if gh ssh-key list | grep -qi "signing"; then
-  echo "    Signing key already on GitHub"
-elif [[ -f "$SIGNING_KEY" ]]; then
-  gh ssh-key add "$SIGNING_KEY" --type signing --title "Signing Key"
-else
+if [[ ! -f "$SIGNING_KEY" ]]; then
   echo "    Missing $SIGNING_KEY — generate one first with: ssh-keygen -t ed25519" >&2
   exit 1
 fi
 
+# Look for this machine's key, not just any signing key on the account
+key="$(awk '{print $2}' "$SIGNING_KEY")"
+keys="$(gh ssh-key list)"
+if grep -F "$key" <<<"$keys" | grep -q "signing$"; then
+  echo "    Signing key already on GitHub"
+else
+  gh ssh-key add "$SIGNING_KEY" --type signing --title "Signing Key ($(uname -n))"
+fi
+
 # 5. Trust GitHub's host key (first connection prompt)
+# GitHub exits 1 on a successful login; anything else is a real failure
 echo "==> 5. Testing SSH connection"
-ssh -T git@github.com || true # exits 1 even on success, so ignore the code
+status=0
+ssh -T git@github.com || status=$?
+if [[ "$status" -ne 1 ]]; then
+  echo "    SSH connection to GitHub failed" >&2
+  exit 1
+fi
 
 echo "Done."

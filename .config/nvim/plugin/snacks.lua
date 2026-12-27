@@ -24,7 +24,6 @@ keys.group("<Leader>b", "+Buffer")
 keys.group("<Leader>f", "+Find")
 keys.group("<Leader>g", "+Git")
 keys.group("<Leader>n", "+Notifications")
-keys.group("<Leader>o", "+Open")
 keys.group("<Leader>s", "+Search")
 keys.group("<Leader>t", "+Toggle")
 keys.group("<Leader>c", "+Code")
@@ -427,14 +426,6 @@ keys.set({
 	},
 	{ "<C-/>", "<cmd>close<cr>", mode = "t", desc = "Hide terminal" },
 	{ "<C-_>", "<cmd>close<cr>", mode = "t", desc = "Hide terminal" },
-	-- Open notes
-	{
-		"<leader>on",
-		function()
-			Snacks.picker.files({ cwd = vim.fn.expand("~/git_repos/notes") })
-		end,
-		desc = "Open notes",
-	},
 	-- Notifications
 	{
 		"<leader>nn",

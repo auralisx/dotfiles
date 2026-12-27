@@ -2,6 +2,14 @@ vim.pack.add({ "https://github.com/stevearc/conform.nvim" })
 
 vim.schedule(function()
 	require("conform").setup({
+		formatters = {
+			biome = {
+				-- Biome's HTML formatter is experimental and off by default
+				append_args = function(_, ctx)
+					return vim.bo[ctx.buf].filetype == "html" and { "--html-formatter-enabled=true" } or {}
+				end,
+			},
+		},
 		formatters_by_ft = {
 			lua = { "stylua" },
 			python = {

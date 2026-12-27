@@ -138,7 +138,7 @@ function M.render()
 	})
 
 	local right = combine({
-		M.hl("DiagnosticInfo", info.lsp),
+		M.hl("Character", info.lsp),
 		M.hl("Type", "%y"),
 		M.hl("StatusLine", "%l:%c"),
 		M.hl("Comment", "%P"),

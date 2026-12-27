@@ -1,12 +1,48 @@
-# OS / editor artifacts
+# Global ignores: applies to every repo on this machine.
+# Build output (vendor/, target/, dist/) belongs in each project's own
+# .gitignore, because some projects commit those on purpose.
+
+# OS / editor
 .DS_Store
 Thumbs.db
+.directory
 *~
 *.swp
 *.swo
 .vscode/
 .idea/
 
-# Local env / secrets
+# Secrets
 .env
-.env.local
+.env.*
+!.env.example
+!.env.*.example
+!.env.testing
+!.env.dist
+auth.json
+
+# Personal, per-machine settings
+mise.local.toml
+.claude/settings.local.json
+
+# Logs
+*.log
+
+# JavaScript / React
+node_modules/
+.eslintcache
+*.tsbuildinfo
+
+# PHP / Laravel / WordPress
+.phpunit.cache/
+.phpunit.result.cache
+.php-cs-fixer.cache
+.phpcs-cache
+
+# Rust
+*.rs.bk
+
+# Python
+__pycache__/
+.venv/
+.ruff_cache/

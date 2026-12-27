@@ -11,6 +11,18 @@ application/x-extension-xhtml=firefox-developer-edition.desktop
 application/x-extension-xht=firefox-developer-edition.desktop
 x-scheme-handler/about=vivaldi-stable.desktop
 x-scheme-handler/unknown=vivaldi-stable.desktop
+x-scheme-handler/claude-cli=claude-code-url-handler.desktop
+image/avif=swayimg.desktop
+image/bmp=swayimg.desktop
+image/gif=swayimg.desktop
+image/heif=swayimg.desktop
+image/jpeg=swayimg.desktop
+image/jxl=swayimg.desktop
+image/png=swayimg.desktop
+image/svg+xml=swayimg.desktop
+image/tiff=swayimg.desktop
+image/webp=swayimg.desktop
+application/pdf=firefox-developer-edition.desktop
 
 [Added Associations]
 x-scheme-handler/http=firefox-developer-edition.desktop;

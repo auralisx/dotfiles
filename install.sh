@@ -40,11 +40,11 @@ HOME_FILES=(
 SYSTEM_SERVICES=(
   systemd-boot-update.service
   btrfs-scrub@-.timer
-  btrfs-scrub@home.timer
   systemd-resolved
   paccache.timer
   reflector.timer
   # tlp.service
+  snapper-boot.timer
   snapper-cleanup.timer
   snapper-timeline.timer
   nix-daemon.service
@@ -58,6 +58,10 @@ info() {
   printf "\n==> %s\n" "$*"
 }
 
+warn() {
+  printf "warning: %s\n" "$*" >&2
+}
+
 # ───────────────────────────────────────────────────────────
 # Functions
 # ───────────────────────────────────────────────────────────
@@ -69,12 +73,16 @@ setup_pacman() {
 
 read_pkg_file() {
   local file="$1"
-  [[ -f "$file" ]] || return 0
   sed -n 's/#.*//; s/^[[:space:]]*//; s/[[:space:]]*$//; /./p' "$file" | sort -u
 }
 
 install_packages() {
   info "Installing pacman packages..."
+  if [[ ! -f "$PACKAGES_FILE" ]]; then
+    warn "Package list not found: $PACKAGES_FILE"
+    return 1
+  fi
+
   local -a pkgs=()
   mapfile -t pkgs < <(read_pkg_file "$PACKAGES_FILE")
   sudo pacman -Syu --needed "${pkgs[@]}"
@@ -120,11 +128,13 @@ enable_services() {
   info "Enabling services..."
 
   for svc in "${SYSTEM_SERVICES[@]}"; do
-    sudo systemctl enable --now "$svc"
+    sudo systemctl enable --now "$svc" || warn "Could not enable $svc"
   done
 
   for svc in "${USER_SERVICES[@]}"; do
-    systemctl --user enable --now "$svc" 2>/dev/null || systemctl --user enable "$svc"
+    systemctl --user enable --now "$svc" 2>/dev/null ||
+      systemctl --user enable "$svc" ||
+      warn "Could not enable user service $svc"
   done
 }
 
@@ -148,26 +158,26 @@ setup_oo7_pam() {
 
 # Snapper config for root. If /.snapshots is already a mounted subvolume
 # (e.g. @snapshots from fstab), swap it for snapper's own before creating
-# the config, then remount it.
+# the config, then remount it. Everything after the config is created runs
+# every time, so re-running repairs an interrupted setup.
 setup_snapper() {
   [[ "$(findmnt -no FSTYPE /)" == "btrfs" ]] || return 0
-  if sudo snapper list-configs 2>/dev/null | grep -qw root; then
-    return 0
-  fi
 
   info "Configuring snapper..."
 
-  if findmnt -n /.snapshots >/dev/null; then
-    sudo umount /.snapshots
-    sudo rmdir /.snapshots
-    sudo snapper -c root create-config /
-    sudo btrfs subvolume delete /.snapshots
-    sudo mkdir /.snapshots
-    sudo mount -a
-  else
-    sudo snapper -c root create-config /
+  if ! sudo snapper list-configs 2>/dev/null | grep -qw root; then
+    if findmnt -n /.snapshots >/dev/null; then
+      sudo umount /.snapshots
+      sudo rmdir /.snapshots
+      sudo snapper -c root create-config /
+      sudo btrfs subvolume delete /.snapshots
+    else
+      sudo snapper -c root create-config /
+    fi
   fi
 
+  sudo mkdir -p /.snapshots
+  sudo mount -a
   sudo chmod 750 /.snapshots
 
   sudo snapper -c root set-config \
