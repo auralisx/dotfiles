@@ -187,6 +187,29 @@ setup_snapper() {
     TIMELINE_LIMIT_YEARLY=0
 }
 
+# 4G swapfile, only if there is a separate btrfs subvolume mounted at /swap
+# and no other swap (such as zram from archinstall) is active.
+setup_swap() {
+  [[ "$(findmnt -no FSTYPE /swap)" == "btrfs" ]] || return 0
+  [[ -z "$(swapon --show --noheadings)" ]] || return 0
+
+  info "Setting up swapfile..."
+  if [[ ! -f /swap/swapfile ]]; then
+    sudo btrfs filesystem mkswapfile --size 4g /swap/swapfile
+  fi
+  if ! grep -q "^/swap/swapfile" /etc/fstab; then
+    echo "/swap/swapfile none swap defaults 0 0" | sudo tee -a /etc/fstab >/dev/null
+  fi
+  sudo swapon /swap/swapfile
+}
+
+# Keep bluetooth off at boot; turn it on when needed
+setup_bluetooth() {
+  [[ -f /etc/bluetooth/main.conf ]] || return 0
+  info "Disabling bluetooth at boot..."
+  sudo sed -i 's/^#\?AutoEnable=.*/AutoEnable=false/' /etc/bluetooth/main.conf
+}
+
 setup_rootless_podman() {
   if ! grep -q "^${USER}:" /etc/subuid || ! grep -q "^${USER}:" /etc/subgid; then
     info "Configuring rootless podman subuids/subgids..."
@@ -227,6 +250,8 @@ case "${1:-}" in
     enable_services
     setup_oo7_pam
     setup_snapper
+    setup_swap
+    setup_bluetooth
     setup_rootless_podman
     install_rust_tools
     install_mise_tools
