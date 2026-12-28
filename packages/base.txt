@@ -1,4 +1,4 @@
-# Base ISO / archinstall packages ignored by `pkg-check`.
+# Base ISO / archinstall packages ignored by `paccheck`.
 # On a fresh machine right after archinstall, you can regenerate this with:
 #   pacman -Qqe > ~/dotfiles/packages/base.txt
 
