@@ -52,7 +52,7 @@ end
 alias ls='eza -la'
 
 #pacman
-function cleanup --description 'Remove orphaned packages'
+function pacclean --description 'Remove orphaned packages'
     set -l orphans (pacman -Qtdq 2>/dev/null)
 
     if test (count $orphans) -gt 0
@@ -67,7 +67,7 @@ function _read_pkg_file
     sed -n 's/#.*//; s/^[[:space:]]*//; s/[[:space:]]*$//; /./p' $argv[1] | sort -u
 end
 
-function pkg-check --description 'Check package drift against dotfiles packages/packages.txt'
+function paccheck --description 'Check package drift against dotfiles packages/packages.txt'
     set -l pkg_dir ~/dotfiles/packages
     set -l listed (_read_pkg_file $pkg_dir/packages.txt)
     set -l base (_read_pkg_file $pkg_dir/base.txt)
@@ -84,7 +84,7 @@ function pkg-check --description 'Check package drift against dotfiles packages/
         end
         echo
         echo "Add them with:"
-        echo "  pkg-add $missing"
+        echo "  pacadd $missing"
     end
 
     if test (count $not_installed) -gt 0
@@ -99,9 +99,9 @@ function pkg-check --description 'Check package drift against dotfiles packages/
     end
 end
 
-function pkg-add --description 'Add package(s) to dotfiles packages/packages.txt'
+function pacadd --description 'Add package(s) to dotfiles packages/packages.txt'
     if test (count $argv) -eq 0
-        echo "Usage: pkg-add <pkg> [pkg...]"
+        echo "Usage: pacadd <pkg> [pkg...]"
         return 1
     end
 
@@ -117,6 +117,49 @@ function pkg-add --description 'Add package(s) to dotfiles packages/packages.txt
             echo "Added to packages/packages.txt: $pkg"
         end
     end
+end
+
+# List every package in the repos as: name <tab> installed mark <tab> description
+function _pac_list
+    pacman -Ss | awk '
+        /^[^ ]/ { name = $1; sub(/.*\//, "", name); mark = /\[installed/ ? "✓" : " "; next }
+        { sub(/^ +/, ""); printf "%-32s\t%s\t%s\n", name, mark, $0 }'
+end
+
+function pacin --description 'Fuzzy search Arch packages and install the selected ones'
+    set -l pkgs (_pac_list | command fzf --multi --query="$argv" \
+        --delimiter='\t' --tabstop=2 --tiebreak=begin,index --accept-nth=1 \
+        --header='Tab: select several, Enter: install, Esc: cancel' \
+        --preview='pacman -Si {1}' --preview-window='down,50%,wrap')
+    test (count $pkgs) -gt 0; or return 0
+
+    sudo pacman -S --needed (string trim -- $pkgs); and paccheck
+end
+
+function pacrm --description 'Fuzzy search installed packages, remove them and drop them from packages.txt'
+    set -l pkgs (pacman -Qe | command fzf --multi --query="$argv" \
+        --tiebreak=begin,index --accept-nth=1 \
+        --header='Tab: select several, Enter: remove, Esc: cancel' \
+        --preview='pacman -Qi {1}' --preview-window='down,50%,wrap')
+    test (count $pkgs) -gt 0; or return 0
+
+    set pkgs (string trim -- $pkgs)
+    sudo pacman -Rns $pkgs; or return
+
+    # Drop them from packages.txt, leaving comments and blank lines as they are
+    set -l pkg_file ~/dotfiles/packages/packages.txt
+    set -l kept
+    for line in (cat $pkg_file)
+        set -l name (string replace -r '#.*' '' -- $line | string trim)
+        if test -n "$name"; and contains -- $name $pkgs
+            echo "Removed from packages/packages.txt: $name"
+        else
+            set -a kept $line
+        end
+    end
+    printf '%s\n' $kept >$pkg_file
+
+    paccheck
 end
 
 function pacup --description 'Update Arch packages'
@@ -152,15 +195,22 @@ function update-all --description "Update every package manager"
 
     echo
     echo "==> Dotfiles package drift"
-    pkg-check
+    paccheck
 
     echo
     echo "Done."
 
 end
 
-alias unlock='sudo rm /var/lib/pacman/db.lck'    # remove pacman lock
-alias fzf="fzf --preview 'bat --style=numbers --color=always {}'"
+alias pacunlock='sudo rm /var/lib/pacman/db.lck'    # remove pacman lock
+# Plain `fzf` previews files. With arguments (as the shortcuts below use it) it runs as is
+function fzf --wraps fzf
+    if set -q argv[1]
+        command fzf $argv
+    else
+        command fzf --preview 'bat --style=numbers --color=always {}'
+    end
+end
 
 # Color output of ip
 alias ip="ip -color"
@@ -178,6 +228,10 @@ alias free="free -mt" # show sizes in MB
 
 ### Add setups for the shell ###
 command -q starship; and starship init fish | source
+
+# Ctrl-r: search history, Ctrl-t: insert a file path, Alt-c: go to a folder
+set -g FZF_CTRL_T_OPTS "--walker=file,follow,hidden --preview 'bat --style=numbers --color=always {}'"
+command -q fzf; and command fzf --fish | source
 
 command -q zoxide; and zoxide init fish | source
 
