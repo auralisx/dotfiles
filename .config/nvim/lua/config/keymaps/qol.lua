@@ -20,8 +20,8 @@ vim.keymap.set("n", "<C-d>", "<C-d>zz", { silent = true, desc = "Scroll down and
 vim.keymap.set("n", "<C-u>", "<C-u>zz", { silent = true, desc = "Scroll up and center" })
 vim.keymap.set("n", "{", "{zz", { silent = true, desc = "Previous paragraph (centered)" })
 vim.keymap.set("n", "}", "}zz", { silent = true, desc = "Next paragraph (centered)" })
-vim.keymap.set("n", "g;", "g;zvzz", { silent = true, desc = "Next change (centered)" })
-vim.keymap.set("n", "g,", "g,zvzz", { silent = true, desc = "Previous change (centered)" })
+vim.keymap.set("n", "g;", "g;zvzz", { silent = true, desc = "Older change (centered)" })
+vim.keymap.set("n", "g,", "g,zvzz", { silent = true, desc = "Newer change (centered)" })
 
 for _, key in ipairs({ ",", ".", ";", "?", "!" }) do
 	vim.keymap.set("i", key, key .. "<C-g>u", { desc = "Insert '" .. key .. "' with undo break" })

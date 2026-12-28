@@ -79,12 +79,24 @@ local function get_lsp(buf)
 	return string.format("  %s+%d", primary, #clients - 1)
 end
 
+-- Path with a file or folder icon. The project root shows no path, as its name is already shown.
+local function get_label(buf, root)
+	local path = get_path(buf, root, 3)
+	if path == "" or path == "." then
+		return ""
+	end
+	if vim.bo[buf].filetype == "directory" then
+		return "󰝰 " .. M.escape((path:gsub("/$", ""))) .. "/"
+	end
+	return "󰈙 " .. M.escape(path)
+end
+
 -- Recompute and store expensive per-buffer fields so render() stays cheap
 local function update_buf(buf)
 	local root = root_helper.get(buf)
 	local entry = {
 		project = root and ("󰉋 " .. M.escape(vim.fs.basename(root))) or "",
-		path = M.escape(get_path(buf, root, 3)),
+		path = get_label(buf, root),
 		lsp = get_lsp(buf),
 	}
 	cache[buf] = entry
@@ -108,7 +120,7 @@ function M.render()
 
 	local left = combine({
 		M.hl("Function", info.project),
-		info.path ~= "" and M.hl("StatusLine", "󰈙 " .. info.path) or "",
+		M.hl("StatusLine", info.path),
 		vim.bo.modified and M.hl("Error", "● UNSAVED") or "",
 		vim.bo.readonly and M.hl("DiagnosticError", "󰌾") or "",
 	})
