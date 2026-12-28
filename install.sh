@@ -43,7 +43,6 @@ SYSTEM_SERVICES=(
   systemd-resolved
   paccache.timer
   reflector.timer
-  # tlp.service
   snapper-boot.timer
   snapper-cleanup.timer
   snapper-timeline.timer
