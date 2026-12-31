@@ -20,6 +20,7 @@ require("snacks").setup({
 })
 
 local keys = require("features.keys")
+local git_root = require("features.git_root")
 keys.group("<Leader>b", "+Buffer")
 keys.group("<Leader>f", "+Find")
 keys.group("<Leader>g", "+Git")
@@ -98,7 +99,7 @@ keys.set({
 	{
 		"<leader>gl",
 		function()
-			Snacks.picker.git_log()
+			git_root.with(Snacks.picker.git_log)
 		end,
 		desc = "Git Log",
 	},
@@ -112,14 +113,14 @@ keys.set({
 	{
 		"<leader>gs",
 		function()
-			Snacks.picker.git_status()
+			git_root.with(Snacks.picker.git_status)
 		end,
 		desc = "Git Status",
 	},
 	{
 		"<leader>gd",
 		function()
-			Snacks.picker.git_diff()
+			git_root.with(Snacks.picker.git_diff)
 		end,
 		desc = "Git Diff (Hunks)",
 	},
@@ -141,7 +142,7 @@ keys.set({
 	{
 		"<leader>gg",
 		function()
-			Snacks.lazygit()
+			git_root.with(Snacks.lazygit)
 		end,
 		desc = "Lazygit",
 	},
