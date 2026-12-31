@@ -25,6 +25,7 @@ CONFIGS=(
   zed
   yazi
   zellij
+  swayimg
   lazygit
   systemd
   mimeapps.list
