@@ -10,7 +10,8 @@ binds {
     Mod+Shift+Slash { show-hotkey-overlay; }
 
     Mod+Shift+Ctrl+Q hotkey-overlay-title="<b>Niri: </b> Quit Niri" { quit skip-confirmation=true; }
-    Mod+Space hotkey-overlay-title="<b>Niri: </b> Toggle Overview" repeat=false { toggle-overview; }
+    // Tap Super by itself; other Super shortcuts don't trigger it.
+    Mod hotkey-overlay-title="<b>Niri: </b> Toggle Overview" { release { toggle-overview; }; }
     Mod+Q hotkey-overlay-title="<b>Niri: </b> Close Window" repeat=false { close-window; }
 
     Mod+Shift+Ctrl+R hotkey-overlay-title="<b>System: </b> Reboot" repeat=false { spawn "systemctl" "reboot"; }
@@ -89,6 +90,10 @@ binds {
     Mod+Ctrl+Right { move-column-to-monitor-right; }
     Mod+Ctrl+Up    { move-column-to-workspace-up; }
     Mod+Ctrl+Down  { move-column-to-workspace-down; }
+
+    // Move into a new workspace right below the current one
+    Mod+Shift+N { move-window-to-new-workspace-below; }
+    Mod+Ctrl+N  { move-column-to-new-workspace-below; }
 
     Mod+Shift+Ctrl+Left  { move-workspace-to-monitor-left; }
     Mod+Shift+Ctrl+Right { move-workspace-to-monitor-right; }
